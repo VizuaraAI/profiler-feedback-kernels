@@ -1,0 +1,480 @@
+{
+ "level1__100_HingeLoss": {
+  "base_ms": 10.548815727233887,
+  "input_bytes": 4295098368,
+  "output_bytes": 4,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [],
+  "seconds_total": 3.339
+ },
+ "level1__19_ReLU": {
+  "base_ms": 4.2879040241241455,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 1.768
+ },
+ "level1__20_LeakyReLU": {
+  "base_ms": 4.287503957748413,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 1.906
+ },
+ "level1__21_Sigmoid": {
+  "base_ms": 4.282304048538208,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 1.736
+ },
+ "level1__22_Tanh": {
+  "base_ms": 4.286960124969482,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 1.748
+ },
+ "level1__24_LogSoftmax": {
+  "base_ms": 8.644544124603271,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 2.034
+ },
+ "level1__25_Swish": {
+  "base_ms": 10.627232074737549,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 1.955
+ },
+ "level1__27_SELU_": {
+  "base_ms": 4.285376071929932,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 1.757
+ },
+ "level1__28_HardSigmoid": {
+  "base_ms": 4.288975954055786,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 1.887
+ },
+ "level1__29_Softplus": {
+  "base_ms": 4.290480136871338,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 1.758
+ },
+ "level1__30_Softsign": {
+  "base_ms": 14.891968250274658,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 2.009
+ },
+ "level1__31_ELU": {
+  "base_ms": 4.285152196884155,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 1.838
+ },
+ "level1__32_HardTanh": {
+  "base_ms": 4.288815975189209,
+  "input_bytes": 6442450944,
+  "output_bytes": 6442450944,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   4096,
+   393216
+  ],
+  "seconds_total": 1.748
+ },
+ "level1__33_BatchNorm": {
+  "base_ms": 8.730447769165039,
+  "input_bytes": 4294967296,
+  "output_bytes": 4294967296,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   64,
+   64,
+   512,
+   512
+  ],
+  "seconds_total": 2.033
+ },
+ "level1__34_InstanceNorm": {
+  "base_ms": 9.616223812103271,
+  "input_bytes": 7516192768,
+  "output_bytes": 7516192768,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   112,
+   64,
+   512,
+   512
+  ],
+  "seconds_total": 2.024
+ },
+ "level1__35_GroupNorm_": {
+  "base_ms": 9.94326400756836,
+  "input_bytes": 7516192768,
+  "output_bytes": 7516192768,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   112,
+   64,
+   512,
+   512
+  ],
+  "seconds_total": 1.792
+ },
+ "level1__36_RMSNorm_": {
+  "base_ms": 14.217119693756104,
+  "input_bytes": 7516192768,
+  "output_bytes": 7516192768,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   112,
+   64,
+   512,
+   512
+  ],
+  "seconds_total": 2.114
+ },
+ "level1__37_FrobeniusNorm_": {
+  "base_ms": 8.49563217163086,
+  "input_bytes": 7516192768,
+  "output_bytes": 7516192768,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   112,
+   64,
+   512,
+   512
+  ],
+  "seconds_total": 1.774
+ },
+ "level1__38_L1Norm_": {
+  "base_ms": 15.666848182678223,
+  "input_bytes": 8589803520,
+  "output_bytes": 8589803520,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   32768,
+   65535
+  ],
+  "seconds_total": 2.102
+ },
+ "level1__39_L2Norm_": {
+  "base_ms": 9.974031925201416,
+  "input_bytes": 8589803520,
+  "output_bytes": 8589803520,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   32768,
+   65535
+  ],
+  "seconds_total": 2.068
+ },
+ "level1__47_Sum_reduction_over_a_dimension": {
+  "base_ms": 2.9526400566101074,
+  "input_bytes": 8587837440,
+  "output_bytes": 2096640,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   128,
+   1,
+   4095
+  ],
+  "seconds_total": 1.674
+ },
+ "level1__48_Mean_reduction_over_a_dimension": {
+  "base_ms": 2.9525599479675293,
+  "input_bytes": 8587837440,
+  "output_bytes": 2096640,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   128,
+   4095
+  ],
+  "seconds_total": 1.676
+ },
+ "level1__49_Max_reduction_over_a_dimension": {
+  "base_ms": 3.1695679426193237,
+  "input_bytes": 8587837440,
+  "output_bytes": 2096640,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   128,
+   4095
+  ],
+  "seconds_total": 1.853
+ },
+ "level1__51_Argmax_over_a_dimension": {
+  "base_ms": 3.167904019355774,
+  "input_bytes": 8587837440,
+  "output_bytes": 4193280,
+  "dtypes": [
+   "torch.float32",
+   "torch.int64"
+  ],
+  "output_shape": [
+   128,
+   4095
+  ],
+  "seconds_total": 1.72
+ },
+ "level1__52_Argmin_over_a_dimension": {
+  "base_ms": 3.1657439470291138,
+  "input_bytes": 8587837440,
+  "output_bytes": 4193280,
+  "dtypes": [
+   "torch.float32",
+   "torch.int64"
+  ],
+  "output_shape": [
+   128,
+   4095
+  ],
+  "seconds_total": 1.632
+ },
+ "level1__53_Min_reduction_over_a_dimension": {
+  "base_ms": 3.1740320920944214,
+  "input_bytes": 8587837440,
+  "output_bytes": 2096640,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   128,
+   4095
+  ],
+  "seconds_total": 1.809
+ },
+ "level1__5_Matrix_scalar_multiplication": {
+  "base_ms": 2.8628960847854614,
+  "input_bytes": 4294967296,
+  "output_bytes": 4294967296,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   65536,
+   16384
+  ],
+  "seconds_total": 1.667
+ },
+ "level1__89_cumsum": {
+  "base_ms": 4.688111782073975,
+  "input_bytes": 4294967296,
+  "output_bytes": 4294967296,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   32768,
+   32768
+  ],
+  "seconds_total": 1.911
+ },
+ "level1__90_cumprod": {
+  "base_ms": 4.686960220336914,
+  "input_bytes": 4294967296,
+  "output_bytes": 4294967296,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   32768,
+   32768
+  ],
+  "seconds_total": 1.734
+ },
+ "level1__91_cumsum_reverse": {
+  "base_ms": 11.406735897064209,
+  "input_bytes": 4294967296,
+  "output_bytes": 4294967296,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   32768,
+   32768
+  ],
+  "seconds_total": 1.862
+ },
+ "level1__92_cumsum_exclusive": {
+  "base_ms": 12.752592086791992,
+  "input_bytes": 4294967296,
+  "output_bytes": 4294967296,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [
+   32768,
+   32768
+  ],
+  "seconds_total": 2.135
+ },
+ "level1__93_masked_cumsum": {
+  "base_ms": 8.703248023986816,
+  "input_bytes": 5368709120,
+  "output_bytes": 4294967296,
+  "dtypes": [
+   "torch.bool",
+   "torch.float32"
+  ],
+  "output_shape": [
+   32768,
+   32768
+  ],
+  "seconds_total": 1.926
+ },
+ "level1__94_MSELoss": {
+  "base_ms": 8.469247817993164,
+  "input_bytes": 8589934592,
+  "output_bytes": 4,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [],
+  "seconds_total": 1.845
+ },
+ "level1__95_CrossEntropyLoss": {
+  "base_ms": 0.48161599040031433,
+  "input_bytes": 537133056,
+  "output_bytes": 4,
+  "dtypes": [
+   "torch.float32",
+   "torch.int64"
+  ],
+  "output_shape": [],
+  "seconds_total": 1.843
+ },
+ "level1__96_HuberLoss": {
+  "base_ms": 5.617584228515625,
+  "input_bytes": 8589934592,
+  "output_bytes": 4,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [],
+  "seconds_total": 1.729
+ },
+ "level1__98_KLDivLoss": {
+  "base_ms": 3.9157758951187134,
+  "input_bytes": 2147483648,
+  "output_bytes": 4,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [],
+  "seconds_total": 1.792
+ },
+ "level1__99_TripletMarginLoss": {
+  "base_ms": 4.273519992828369,
+  "input_bytes": 3221225472,
+  "output_bytes": 4,
+  "dtypes": [
+   "torch.float32"
+  ],
+  "output_shape": [],
+  "seconds_total": 2.136
+ }
+}

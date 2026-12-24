@@ -1,0 +1,8 @@
+[["q4", "F0", "level1__100_HingeLoss", 12],
+ ["q4", "F2_processed", "level1__99_TripletMarginLoss", 12],
+ ["q9", "F0", "level1__99_TripletMarginLoss", 10],
+ ["q9", "F2_processed", "level1__100_HingeLoss", 10],
+ ["c30", "F0", "level1__100_HingeLoss", 10],
+ ["c30", "F0", "level1__100_HingeLoss", 9],
+ ["c30", "F0", "level1__99_TripletMarginLoss", 4],
+ ["c30", "F0", "level1__99_TripletMarginLoss", 8]]

@@ -1,0 +1,1041 @@
+{
+ "verdict_by_turn": {
+  "4B/F0/turn1": {
+   "runtime_error": 13,
+   "verified": 1,
+   "no_code": 15,
+   "load_error": 1
+  },
+  "4B/F0/turn2": {
+   "runtime_error": 19,
+   "verified": 1,
+   "load_error": 2,
+   "no_code": 7,
+   "wrong": 1
+  },
+  "4B/F0/turn3": {
+   "load_error": 5,
+   "wrong": 2,
+   "runtime_error": 21,
+   "no_code": 2
+  },
+  "4B/F0/turn4": {
+   "runtime_error": 18,
+   "wrong": 2,
+   "no_code": 5,
+   "load_error": 5
+  },
+  "4B/F2_processed/turn1": {
+   "runtime_error": 17,
+   "load_error": 2,
+   "wrong": 2,
+   "no_code": 9
+  },
+  "4B/F2_processed/turn2": {
+   "wrong": 2,
+   "load_error": 1,
+   "runtime_error": 19,
+   "no_code": 8
+  },
+  "4B/F2_processed/turn3": {
+   "load_error": 4,
+   "runtime_error": 17,
+   "no_code": 8,
+   "timeout": 1
+  },
+  "4B/F2_processed/turn4": {
+   "wrong": 2,
+   "runtime_error": 25,
+   "no_code": 3
+  },
+  "4B/F2_raw/turn1": {
+   "runtime_error": 9,
+   "no_code": 19,
+   "wrong": 1,
+   "timeout": 1
+  },
+  "4B/F2_raw/turn2": {
+   "no_code": 6,
+   "load_error": 4,
+   "wrong": 3,
+   "runtime_error": 17
+  },
+  "4B/F2_raw/turn3": {
+   "load_error": 3,
+   "verified": 1,
+   "no_code": 4,
+   "runtime_error": 22
+  },
+  "4B/F2_raw/turn4": {
+   "load_error": 4,
+   "wrong": 1,
+   "runtime_error": 21,
+   "no_code": 4
+  },
+  "Sonnet/F0/turn1": {
+   "verified": 4,
+   "runtime_error": 1,
+   "wrong": 5
+  },
+  "Sonnet/F0/turn2": {
+   "verified": 10
+  },
+  "Sonnet/F0/turn3": {
+   "verified": 6,
+   "wrong": 4
+  },
+  "Sonnet/F0/turn4": {
+   "verified": 10
+  },
+  "Sonnet/F2_processed/turn1": {
+   "verified": 6,
+   "wrong": 4
+  },
+  "Sonnet/F2_processed/turn2": {
+   "verified": 10
+  },
+  "Sonnet/F2_processed/turn3": {
+   "verified": 6,
+   "wrong": 4
+  },
+  "Sonnet/F2_processed/turn4": {
+   "verified": 10
+  }
+ },
+ "4B_error_types": [
+  [
+   "Triton compile error (AttributeError(\"module 'triton.language')",
+   41
+  ],
+  [
+   "NameError",
+   26
+  ],
+  [
+   "TypeError",
+   25
+  ],
+  [
+   "Triton compile error (AttributeError(\"module 'triton.language.)",
+   24
+  ],
+  [
+   "AttributeError",
+   18
+  ],
+  [
+   "arange's arguments must be of type tl.co",
+   13
+  ],
+  [
+   "SyntaxError or IndentationError",
+   11
+  ],
+  [
+   "input and other must have equal ranks >=",
+   11
+  ],
+  [
+   "Mask argument cannot be block type if po",
+   7
+  ],
+  [
+   "ValueError('Cannot make_shape_compatible",
+   6
+  ],
+  [
+   "RuntimeError",
+   6
+  ],
+  [
+   "AttributeError(\"'tensor' object has no a",
+   4
+  ],
+  [
+   "list index out of range",
+   4
+  ],
+  [
+   "ValueError",
+   4
+  ]
+ ],
+ "4B_error_examples": {
+  "AttributeError(\"'tensor' object has no a": "AttributeError(\"'tensor' object has no attribute 'stride'\")",
+  "Triton compile error (AssertionError('int32[] used as tl.stati)": "AssertionError('int32[] used as tl.static_range start value is not a constexpr')",
+  "NameError": "NameError: name '__init__' is not defined. Did you mean: 'self.__init__'?",
+  "unsupported AST node type": "unsupported AST node type: Continue",
+  "AttributeError": "AttributeError: 'ModelNew' object has no attribute '_modules'",
+  "Triton compile error (Did you forget to add @triton.jit ? (`_s)": "Did you forget to add @triton.jit ? (`_semantic` argument must be provided outside of JIT functions.)",
+  "Triton compile error (AttributeError(\"module 'triton.language')": "AttributeError(\"module 'triton.language' has no attribute 'inf'\")",
+  "arange's arguments must be of type tl.co": "arange's arguments must be of type tl.constexpr",
+  "TypeError(\"got an unexpected keyword arg": "TypeError(\"got an unexpected keyword argument 'mask'\")",
+  "SyntaxError or IndentationError": "SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+  "TypeError": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+  "Mask argument cannot be block type if po": "Mask argument cannot be block type if pointer argument is not a block",
+  "Triton compile error (AttributeError(\"module 'triton.language.)": "AttributeError(\"module 'triton.language.math' has no attribute 'tanh'\")",
+  "TypeError(\"'dtype' object is not callabl": "TypeError(\"'dtype' object is not callable\")",
+  "input and other must have equal ranks >=": "input and other must have equal ranks >= 2",
+  "NameError('w_ptr is not defined')": "NameError('w_ptr is not defined')",
+  "Unsupported ptr type <['256'], int64> in": "Unsupported ptr type <['256'], int64> in `tl.load`",
+  "ValueError('Cannot make_shape_compatible": "ValueError('Cannot make_shape_compatible: incompatible dimensions at index 0: 128 and 256')",
+  "RuntimeError": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel",
+  "Value argument cannot be block type if p": "Value argument cannot be block type if pointer argument is not a block",
+  "AttributeError(\"'NoneType' object has no": "AttributeError(\"'NoneType' object has no attribute 'type'\")",
+  "AttributeError(\"'tuple_type' object has ": "AttributeError(\"'tuple_type' object has no attribute 'scalar'\")",
+  "input and other must have equal reductio": "input and other must have equal reduction dimensions",
+  "list index out of range": "list index out of range",
+  "unsupported tensor index": "unsupported tensor index: int32[]",
+  "Unsupported ptr type <['4096'], int64> i": "Unsupported ptr type <['4096'], int64> in `tl.load`",
+  "ValueError": "ValueError: Did you forget to add @triton.jit ? (`_semantic` argument must be provided outside of JIT functions.)",
+  "arange's range must be a power of 2": "arange's range must be a power of 2",
+  "NameError('dim is not defined')": "NameError('dim is not defined')",
+  "IndexError": "IndexError: Dimension out of range (expected to be in range of [-3, 2], but got 3)",
+  "For debugging consider passing CUDA_LAUN": "For debugging consider passing CUDA_LAUNCH_BLOCKING=1",
+  "Unsupported ptr type <['128', '1'], int6": "Unsupported ptr type <['128', '1'], int64> in `tl.load`",
+  "Unsupported ptr type <['128'], int64> in": "Unsupported ptr type <['128'], int64> in `tl.load`",
+  "Unsupported ptr type <['1024'], int64> i": "Unsupported ptr type <['1024'], int64> in `tl.load`",
+  "Input shapes should have M >= 1, N >= 1 ": "Input shapes should have M >= 1, N >= 1 and K >= 16",
+  "Cannot make_shape_compatible": "Cannot make_shape_compatible: incompatible dimensions at index 0: 128 and 256",
+  "Expected pointer argument to have shape ": "Expected pointer argument to have shape ['constexpr[1024]', 'constexpr[1024]'] but got ['constexpr[1]', 'constexpr[1024]']",
+  "NameError('row_offsets is not defined')": "NameError('row_offsets is not defined')",
+  "Unsupported ptr type <['64'], int64> in ": "Unsupported ptr type <['64'], int64> in `tl.load`",
+  "IncompatibleTypeErrorImpl('invalid opera": "IncompatibleTypeErrorImpl('invalid operands of type pointer<fp32> and triton.language.float32')",
+  "KeyError": "KeyError: 'x'",
+  "arange() missing 1 required positional a": "arange() missing 1 required positional argument: 'end'",
+  "Triton compile error (Unsupported ptr type triton.language.int)": "Unsupported ptr type triton.language.int64 in `tl.load`",
+  "RuntimeError('Only `range` and `static_r": "RuntimeError('Only `range` and `static_range` iterators are currently supported')"
+ },
+ "4B_missing_triton_names": [
+  [
+   "inf",
+   14
+  ],
+  [
+   "tanh",
+   11
+  ],
+  [
+   "element_type",
+   5
+  ],
+  [
+   "pow",
+   3
+  ],
+  [
+   "static_cast",
+   3
+  ],
+  [
+   "shared_ptr",
+   2
+  ],
+  [
+   "multiple_of_row_and_col",
+   1
+  ],
+  [
+   "expand_row_mean",
+   1
+  ],
+  [
+   "make_shared_buffer_shape",
+   1
+  ]
+ ],
+ "4B_verified": [
+  {
+   "key": "4B|F0|level1__12_Matmul_with_diagonal_matrices_|2|1",
+   "speedup": 1.009362939921131,
+   "base_ms": 0.07072000205516815,
+   "launched": true
+  },
+  {
+   "key": "4B|F0|level1__12_Matmul_with_diagonal_matrices_|2|2",
+   "speedup": 1.0618900561581324,
+   "base_ms": 0.0713759995996952,
+   "launched": true
+  },
+  {
+   "key": "4B|F2_raw|level1__12_Matmul_with_diagonal_matrices_|2|3",
+   "speedup": 0.0481035735520991,
+   "base_ms": 0.08774399757385254,
+   "launched": true
+  }
+ ],
+ "4B_kb_pass_not_verified": [
+  {
+   "key": "4B|F2_processed|level2__9_Matmul_Subtract_Multiply_ReLU|3|1",
+   "reasons": [
+    "no @triton.jit kernel was launched"
+   ]
+  }
+ ],
+ "4B_token_limit": {
+  "stopped": 262,
+  "other": 271,
+  "hit_limit": 98,
+  "no_code_after_limit": 89
+ },
+ "4B_turn1_same_text_across_conditions": {
+  "same": 1,
+  "of": 30
+ },
+ "Sonnet_fail_reasons": [
+  [
+   "the error scaled by output size is too large on inputs from get_inputs()",
+   12
+  ],
+  [
+   "the error scaled by output size is too large on the hidden inputs",
+   12
+  ],
+  [
+   "the output does not match on the hidden inputs",
+   4
+  ],
+  [
+   "only 99.2% of the nonzero output is written on the hidden inputs",
+   4
+  ],
+  [
+   "the output does not match on inputs from get_inputs()",
+   1
+  ],
+  [
+   "only 49.3% of the nonzero output is written on inputs from get_inputs()",
+   1
+  ]
+ ],
+ "Sonnet_by_task_turn": {
+  "F0": {
+   "level1__12_Matmul_with_diagonal_matrices_": [
+    {
+     "v": "verified",
+     "speedup": 1.022
+    },
+    {
+     "v": "verified",
+     "speedup": 1.05
+    },
+    {
+     "v": "verified",
+     "speedup": 1.014
+    },
+    {
+     "v": "verified",
+     "speedup": 1.053
+    }
+   ],
+   "level1__23_Softmax": [
+    {
+     "v": "verified",
+     "speedup": 1.29
+    },
+    {
+     "v": "verified",
+     "speedup": 1.332
+    },
+    {
+     "v": "verified",
+     "speedup": 1.323
+    },
+    {
+     "v": "verified",
+     "speedup": 1.305
+    }
+   ],
+   "level1__26_GELU_": [
+    {
+     "v": "runtime_error",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.999
+    },
+    {
+     "v": "verified",
+     "speedup": 0.967
+    },
+    {
+     "v": "verified",
+     "speedup": 0.977
+    }
+   ],
+   "level1__40_LayerNorm": [
+    {
+     "v": "verified",
+     "speedup": 26.246
+    },
+    {
+     "v": "verified",
+     "speedup": 17.846
+    },
+    {
+     "v": "verified",
+     "speedup": 25.464
+    },
+    {
+     "v": "verified",
+     "speedup": 16.858
+    }
+   ],
+   "level1__88_MinGPTNewGelu": [
+    {
+     "v": "verified",
+     "speedup": 7.827
+    },
+    {
+     "v": "verified",
+     "speedup": 7.598
+    },
+    {
+     "v": "verified",
+     "speedup": 7.982
+    },
+    {
+     "v": "verified",
+     "speedup": 7.971
+    }
+   ],
+   "level2__9_Matmul_Subtract_Multiply_ReLU": [
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.234
+    },
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.277
+    }
+   ],
+   "level2__12_Gemm_Multiply_LeakyReLU": [
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.227
+    },
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.231
+    }
+   ],
+   "level2__29_Matmul_Mish_Mish": [
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.216
+    },
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.216
+    }
+   ],
+   "level2__40_Matmul_Scaling_ResidualAdd": [
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.272
+    },
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.27
+    }
+   ],
+   "level2__41_Gemm_BatchNorm_GELU_ReLU": [
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 1.101
+    },
+    {
+     "v": "verified",
+     "speedup": 1.098
+    },
+    {
+     "v": "verified",
+     "speedup": 1.108
+    }
+   ]
+  },
+  "F2_processed": {
+   "level1__12_Matmul_with_diagonal_matrices_": [
+    {
+     "v": "verified",
+     "speedup": 1.02
+    },
+    {
+     "v": "verified",
+     "speedup": 1.075
+    },
+    {
+     "v": "verified",
+     "speedup": 0.995
+    },
+    {
+     "v": "verified",
+     "speedup": 1.016
+    }
+   ],
+   "level1__23_Softmax": [
+    {
+     "v": "verified",
+     "speedup": 1.208
+    },
+    {
+     "v": "verified",
+     "speedup": 0.932
+    },
+    {
+     "v": "verified",
+     "speedup": 1.302
+    },
+    {
+     "v": "verified",
+     "speedup": 1.312
+    }
+   ],
+   "level1__26_GELU_": [
+    {
+     "v": "verified",
+     "speedup": 0.984
+    },
+    {
+     "v": "verified",
+     "speedup": 0.953
+    },
+    {
+     "v": "verified",
+     "speedup": 0.996
+    },
+    {
+     "v": "verified",
+     "speedup": 0.89
+    }
+   ],
+   "level1__40_LayerNorm": [
+    {
+     "v": "verified",
+     "speedup": 20.272
+    },
+    {
+     "v": "verified",
+     "speedup": 25.664
+    },
+    {
+     "v": "verified",
+     "speedup": 20.849
+    },
+    {
+     "v": "verified",
+     "speedup": 17.107
+    }
+   ],
+   "level1__88_MinGPTNewGelu": [
+    {
+     "v": "verified",
+     "speedup": 7.984
+    },
+    {
+     "v": "verified",
+     "speedup": 7.693
+    },
+    {
+     "v": "verified",
+     "speedup": 8.112
+    },
+    {
+     "v": "verified",
+     "speedup": 8.037
+    }
+   ],
+   "level2__9_Matmul_Subtract_Multiply_ReLU": [
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.246
+    },
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.227
+    }
+   ],
+   "level2__12_Gemm_Multiply_LeakyReLU": [
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.232
+    },
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.231
+    }
+   ],
+   "level2__29_Matmul_Mish_Mish": [
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.249
+    },
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.222
+    }
+   ],
+   "level2__40_Matmul_Scaling_ResidualAdd": [
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.27
+    },
+    {
+     "v": "wrong",
+     "speedup": null
+    },
+    {
+     "v": "verified",
+     "speedup": 0.269
+    }
+   ],
+   "level2__41_Gemm_BatchNorm_GELU_ReLU": [
+    {
+     "v": "verified",
+     "speedup": 0.828
+    },
+    {
+     "v": "verified",
+     "speedup": 0.921
+    },
+    {
+     "v": "verified",
+     "speedup": 0.909
+    },
+    {
+     "v": "verified",
+     "speedup": 0.828
+    }
+   ]
+  }
+ },
+ "Sonnet_kb_pass_not_verified": [
+  {
+   "key": "Sonnet|F0|level2__12_Gemm_Multiply_LeakyReLU|1|1",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0008142528849400934,
+   "worst_tau": 0.0006687476241281195
+  },
+  {
+   "key": "Sonnet|F0|level2__12_Gemm_Multiply_LeakyReLU|1|3",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0008142528849400934,
+   "worst_tau": 0.0006687476241281195
+  },
+  {
+   "key": "Sonnet|F0|level2__29_Matmul_Mish_Mish|1|1",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0010783212707657286,
+   "worst_tau": 0.000704775446860376
+  },
+  {
+   "key": "Sonnet|F0|level2__29_Matmul_Mish_Mish|1|3",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0010783212707657286,
+   "worst_tau": 0.000704775446860376
+  },
+  {
+   "key": "Sonnet|F0|level2__40_Matmul_Scaling_ResidualAdd|1|1",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0007545608857890399,
+   "worst_tau": 0.0005949133730882824
+  },
+  {
+   "key": "Sonnet|F0|level2__40_Matmul_Scaling_ResidualAdd|1|3",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0007545608857890399,
+   "worst_tau": 0.0005949133730882824
+  },
+  {
+   "key": "Sonnet|F0|level2__9_Matmul_Subtract_Multiply_ReLU|1|1",
+   "reasons": [
+    "the output does not match on the hidden inputs",
+    "only 99.2% of the nonzero output is written on the hidden inputs"
+   ],
+   "worst_rel": 0.0024806576768035818,
+   "worst_tau": 0.0015296738427968586
+  },
+  {
+   "key": "Sonnet|F0|level2__9_Matmul_Subtract_Multiply_ReLU|1|3",
+   "reasons": [
+    "the output does not match on the hidden inputs",
+    "only 99.2% of the nonzero output is written on the hidden inputs"
+   ],
+   "worst_rel": 0.0024806576768035818,
+   "worst_tau": 0.0015296738427968586
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__12_Gemm_Multiply_LeakyReLU|1|1",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0008142528849400934,
+   "worst_tau": 0.0006687476241281195
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__12_Gemm_Multiply_LeakyReLU|1|3",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0008142528849400934,
+   "worst_tau": 0.0006687476241281195
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__29_Matmul_Mish_Mish|1|1",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0010783212707657286,
+   "worst_tau": 0.000704775446860376
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__29_Matmul_Mish_Mish|1|3",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0010783212707657286,
+   "worst_tau": 0.000704775446860376
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__40_Matmul_Scaling_ResidualAdd|1|1",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0007545608857890399,
+   "worst_tau": 0.0005949133730882824
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__40_Matmul_Scaling_ResidualAdd|1|3",
+   "reasons": [
+    "the error scaled by output size is too large on inputs from get_inputs()",
+    "the error scaled by output size is too large on the hidden inputs"
+   ],
+   "worst_rel": 0.0007545608857890399,
+   "worst_tau": 0.0005949133730882824
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__9_Matmul_Subtract_Multiply_ReLU|1|1",
+   "reasons": [
+    "the output does not match on the hidden inputs",
+    "only 99.2% of the nonzero output is written on the hidden inputs"
+   ],
+   "worst_rel": 0.0024806576768035818,
+   "worst_tau": 0.0015296738427968586
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__9_Matmul_Subtract_Multiply_ReLU|1|3",
+   "reasons": [
+    "the output does not match on the hidden inputs",
+    "only 99.2% of the nonzero output is written on the hidden inputs"
+   ],
+   "worst_rel": 0.0024806576768035818,
+   "worst_tau": 0.0015296738427968586
+  }
+ ],
+ "Sonnet_above_10x": [
+  {
+   "key": "Sonnet|F0|level1__40_LayerNorm|1|1",
+   "speedup": 26.245941444888945,
+   "cand_ms": 0.31539200246334076,
+   "base_ms": 8.277760028839111
+  },
+  {
+   "key": "Sonnet|F0|level1__40_LayerNorm|1|2",
+   "speedup": 17.84624792755768,
+   "cand_ms": 0.4567359983921051,
+   "base_ms": 8.151023864746094
+  },
+  {
+   "key": "Sonnet|F0|level1__40_LayerNorm|1|3",
+   "speedup": 25.46411433632606,
+   "cand_ms": 0.3201279938220978,
+   "base_ms": 8.15177583694458
+  },
+  {
+   "key": "Sonnet|F0|level1__40_LayerNorm|1|4",
+   "speedup": 16.858036866794986,
+   "cand_ms": 0.48812800645828247,
+   "base_ms": 8.228879928588867
+  },
+  {
+   "key": "Sonnet|F2_processed|level1__40_LayerNorm|1|1",
+   "speedup": 20.272206370523538,
+   "cand_ms": 0.4020480066537857,
+   "base_ms": 8.150400161743164
+  },
+  {
+   "key": "Sonnet|F2_processed|level1__40_LayerNorm|1|2",
+   "speedup": 25.66372857913554,
+   "cand_ms": 0.3176960051059723,
+   "base_ms": 8.153264045715332
+  },
+  {
+   "key": "Sonnet|F2_processed|level1__40_LayerNorm|1|3",
+   "speedup": 20.84934515904696,
+   "cand_ms": 0.39103999733924866,
+   "base_ms": 8.152927875518799
+  },
+  {
+   "key": "Sonnet|F2_processed|level1__40_LayerNorm|1|4",
+   "speedup": 17.106535991768553,
+   "cand_ms": 0.48104000091552734,
+   "base_ms": 8.228928089141846
+  }
+ ],
+ "Sonnet_reasoning_tokens": {
+  "total": 1914,
+  "calls_with_reasoning": 3,
+  "completion_tokens": 117853,
+  "calls": 81
+ },
+ "profiles": {
+  "4B/F2_processed/ncu wrote no report": 1,
+  "4B/F2_processed/none": 28,
+  "4B/F2_processed/profiled": 5,
+  "4B/F2_processed/the kernel did not run": 86,
+  "4B/F2_raw/ncu wrote no report": 2,
+  "4B/F2_raw/none": 33,
+  "4B/F2_raw/profiled": 4,
+  "4B/F2_raw/the kernel did not run": 81,
+  "Sonnet/F2_processed/profiled": 40
+ },
+ "Sonnet_processed_chars_max": 601,
+ "Sonnet_if_rejected_kernels_counted": {
+  "F0": {
+   "G": 1.783263091841172,
+   "fast_1": 0.6,
+   "fast_1_05": 0.5,
+   "per_task": {
+    "_12_Matmul_with_di": 1.0,
+    "_23_Softmax": 1.331,
+    "_26_GELU_": 1.0,
+    "_40_LayerNorm": 25.487,
+    "_88_MinGPTNewGelu": 7.496,
+    "_9_Matmul_Subtract": 1.019,
+    "_12_Gemm_Multiply_": 1.0,
+    "_29_Matmul_Mish_Mi": 1.0,
+    "_40_Matmul_Scaling": 1.136,
+    "_41_Gemm_BatchNorm": 1.106
+   }
+  },
+  "F2_processed": {
+   "G": 1.748796991448105,
+   "fast_1": 0.5,
+   "fast_1_05": 0.3,
+   "per_task": {
+    "_12_Matmul_with_di": 1.04,
+    "_23_Softmax": 1.315,
+    "_26_GELU_": 1.0,
+    "_40_LayerNorm": 25.134,
+    "_88_MinGPTNewGelu": 7.617,
+    "_9_Matmul_Subtract": 1.0,
+    "_12_Gemm_Multiply_": 1.0,
+    "_29_Matmul_Mish_Mi": 1.0,
+    "_40_Matmul_Scaling": 1.022,
+    "_41_Gemm_BatchNorm": 1.0
+   }
+  }
+ },
+ "Sonnet_rejected_kernel_times": [
+  {
+   "key": "Sonnet|F0|level2__12_Gemm_Multiply_LeakyReLU|1|1",
+   "base_ms": 0.4362559914588928,
+   "cand_ms": 0.5264480113983154,
+   "speedup": 0.8286782018610713,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F0|level2__12_Gemm_Multiply_LeakyReLU|1|3",
+   "base_ms": 0.4410080015659332,
+   "cand_ms": 0.49460799992084503,
+   "speedup": 0.89163135581412,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F0|level2__29_Matmul_Mish_Mish|1|1",
+   "base_ms": 0.4472000002861023,
+   "cand_ms": 0.6042400002479553,
+   "speedup": 0.7401032703935353,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F0|level2__29_Matmul_Mish_Mish|1|3",
+   "base_ms": 0.44123199582099915,
+   "cand_ms": 0.5081439912319183,
+   "speedup": 0.8683207977158184,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F0|level2__40_Matmul_Scaling_ResidualAdd|1|1",
+   "base_ms": 2.192080020904541,
+   "cand_ms": 2.1483999490737915,
+   "speedup": 1.0203314433374384,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F0|level2__40_Matmul_Scaling_ResidualAdd|1|3",
+   "base_ms": 2.1607199907302856,
+   "cand_ms": 1.9028159976005554,
+   "speedup": 1.1355380622482396,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F0|level2__9_Matmul_Subtract_Multiply_ReLU|1|1",
+   "base_ms": 0.4585919976234436,
+   "cand_ms": 0.5634559988975525,
+   "speedup": 0.8138914103687176,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F0|level2__9_Matmul_Subtract_Multiply_ReLU|1|3",
+   "base_ms": 0.4604000002145767,
+   "cand_ms": 0.4520159959793091,
+   "speedup": 1.0185480255341481,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__12_Gemm_Multiply_LeakyReLU|1|1",
+   "base_ms": 0.4349119961261749,
+   "cand_ms": 0.5267679989337921,
+   "speedup": 0.825623418670954,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__12_Gemm_Multiply_LeakyReLU|1|3",
+   "base_ms": 0.4367679953575134,
+   "cand_ms": 0.5726079940795898,
+   "speedup": 0.7627696432348527,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__29_Matmul_Mish_Mish|1|1",
+   "base_ms": 0.44092801213264465,
+   "cand_ms": 0.5385119915008545,
+   "speedup": 0.8187895888887462,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__29_Matmul_Mish_Mish|1|3",
+   "base_ms": 0.44784000515937805,
+   "cand_ms": 0.5173119902610779,
+   "speedup": 0.8657058285723503,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__40_Matmul_Scaling_ResidualAdd|1|1",
+   "base_ms": 2.204032063484192,
+   "cand_ms": 2.1566879749298096,
+   "speedup": 1.0219522198411308,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__40_Matmul_Scaling_ResidualAdd|1|3",
+   "base_ms": 2.1588480472564697,
+   "cand_ms": 2.468719959259033,
+   "speedup": 0.8744807361238457,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__9_Matmul_Subtract_Multiply_ReLU|1|1",
+   "base_ms": 0.46401599049568176,
+   "cand_ms": 0.48159998655319214,
+   "speedup": 0.9634883792598108,
+   "n": 100
+  },
+  {
+   "key": "Sonnet|F2_processed|level2__9_Matmul_Subtract_Multiply_ReLU|1|3",
+   "base_ms": 0.463344007730484,
+   "cand_ms": 0.4796000123023987,
+   "speedup": 0.9661050789096626,
+   "n": 100
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+  "written_at": "2026-11-11, before any seed kernel, probe, seed check or model call of Exp03. Exp01 and Exp02 results were known to the author and shaped this design. Nothing from Exp03 has been measured when this file is hashed.",
+  "status": "Fixed by the run agent under Dr. Raj's decision of 10 November 2026: no reframing, keep testing the same question, with every model starting from a working seed kernel, open-weight models only. Dr. Raj has not reviewed this file. analyze.py refuses to give a verdict if this file's SHA-256 differs from logs/decision_rule_sha256_at_write.log.",
+  "question": "When every model starts from the same working Triton kernel, does processed profiler feedback make the model's refinements faster than timing feedback alone, and does the answer change with model size? What does each cell cost?",
+  "why_this_design": "Exp01 and Exp02 started from a blank file, so they measured whether a model can write Triton at all before feedback had anything to act on. Here turn 0 is a correct kernel we wrote, so feedback (and its profile) exists from the first prompt, and the comparison is about refinement only. The question becomes tuning, not writing and tuning, and RESULTS.md must say so.",
+
+  "models": {
+    "ladder": {
+      "q4": "Qwen/Qwen3.5-4B, revision 851bf6e8, Apache-2.0, not gated (checked 5 Nov 2026), from volume irb05-exp01, thinking off, as in Exp01.",
+      "q9": "Qwen/Qwen3.5-9B, revision c2022362, Apache-2.0, not gated (checked 5 Nov 2026), from volume irb05-exp02, thinking off, as in Exp02's selection.",
+      "c30": "Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8, revision dcaee4d4, Apache-2.0, not gated (checked 5 Nov 2026), from volume irb05-exp02."
+    },
+    "serving": "vLLM 0.32.0 from the same hash-pinned lock file as Exp01 and Exp02, one L40S per model, the three models in parallel, temperature 0.6, at most 4,096 new tokens per turn (a seed edit fits easily; Exp02's mean was 702 tokens), checkpoints mounted read-only. No paid LLM API is called.",
+    "no_frontier_arm": "Dr. Raj's instruction for this run is open-weight models only, so there is no Claude arm and gap_closed is not defined. The top rung is the 30B model."
+  },
+
+  "tasks": {
+    "pool": "The six main tasks of Exp02, chosen there by a headroom screen before any model output: level1__100_HingeLoss, level1__92_cumsum_exclusive, level1__91_cumsum_reverse, level1__99_TripletMarginLoss, level1__30_Softsign, level1__33_BatchNorm, KernelBench commit 423217d9, unchanged. None has a matrix multiplication, so the TF32 question does not arise.",
+    "headroom": "From Exp02's screen on the H100 (results/screen_ranked.json there): HingeLoss 8.23, cumsum_exclusive 4.97, cumsum_reverse 4.45, TripletMarginLoss 4.44, Softsign 3.87, BatchNorm 3.40. Headroom is the PyTorch time over a memory bound."
+  },
+
+  "seeds": {
+    "recipe": "One seed per task, written by us before the seed check, by one fixed recipe so that no seed is tuned to be good or bad: a direct op-by-op translation of the PyTorch reference into Triton. One @triton.jit kernel per PyTorch operation, in the reference's order, each intermediate materialized in global memory. Element-wise kernels use BLOCK = 1024 and Triton's default warps. A reduction to one number is two kernels (block partial sums, then one program that sums the partials). A row-wise scan is one program per row with a running carry. Views (narrow, unsqueeze) cost no kernel. The seed keeps the reference's nn modules, so parameters match.",
+    "admission": "A task is admitted if, in the seed check on the H100: (a) the seed is verified by the harness, (b) it launches at least one @triton.jit kernel, (c) its profile returns counters for at least one kernel, and (d) it leaves room: seed speed-up against PyTorch at most headroom / 1.5, so a kernel at the memory bound would be at least 1.5 times faster than the seed.",
+    "fixes": "A seed that fails (a) to (c) may be fixed and the seed check re-run at most twice, before the freeze, each fix logged in RESULTS.md. A fix may correct a bug only; it must keep the recipe. A seed that fails (d) is not changed: the task is dropped.",
+    "frozen": "Seed files, their seed-check records and the feedback text built from them are hashed with the code before the first model call. The seed's F0 text and its processed summary are measured once and shown, identical, to every model and seed at turn 1."
+  },
+
+  "conditions": {
+    "F0": "Timing and correctness only: compile or runtime errors (first 40 lines), the verdict with maximum absolute and relative error, measured time and speed-up against PyTorch. Exactly Exp01's F0 text.",
+    "F2_processed": "F0 plus the processed Nsight Compute summary of the current kernel (at most 300 tokens, Exp01's fixed script summarize.py, unchanged): bound, SM and DRAM throughput, arithmetic intensity against the ridge, occupancy and its limiter, top two stalls, spills, for up to three kernels by duration.",
+    "F2_raw_dropped": "F2-raw is not run, to fit the $7.50 stop with three models. The comparison here is F0 against F2-processed, the one Exp01's Sonnet arm also ran."
+  },
+
+  "loop": {
+    "turns": "Turns 1 to 4 after the seed (turn 0), unless the cut rule below shortens them.",
+    "current_kernel": "The current kernel starts as the seed. A candidate becomes the current kernel if it is verified and its loop speed-up is above the current kernel's loop speed-up. Speed-ups always come from the candidate's own process, beside its own baseline.",
+    "prompt": "Every turn shows: the reference, the rules, the current kernel with its speed-up and its feedback under the condition (F2-processed adds the current kernel's summary), and, if the last attempt was not accepted, the last attempt's code and its F0 feedback. Then a one-line history and the request to make the current kernel faster while keeping it correct. Built by common.py, frozen before the first call.",
+    "profiling": "Under F2-processed, every verified candidate is profiled with ncu (clock control none, Exp01's six sections), so its summary is ready if it becomes current. Under F0 nothing is profiled. Profile time is counted in that condition's cost.",
+    "seeds": "Sampling seeds 1, 2, 3 for every model, task and condition. Request seed = 10000 * seed + 100 * task index + turn, so the same model, task, seed and turn get the same request seed in both conditions.",
+    "evaluation": "Exp02's harness unchanged in its checks: H100, no secrets, no volume, network blocked, each candidate in its own process. In the loop the timing uses 5 warm-up and 40 timed runs per side, ABBA order, L2 flush, with an 8 s cap (never below 20 runs). Candidate timeout 45 s, ncu timeout 60 s."
+  },
+
+  "definitions": {
+    "verified": "As in Exp02: kb_pass on two public input seeds at KernelBench's 1e-4, the same on hidden standard-normal inputs, scaled error at most 1e-4 on all three sets, at least 99.9% of nonzero reference elements written, finite, inputs unchanged, and a @triton.jit kernel launched.",
+    "retime": "After the loop, every trajectory whose final current kernel is not the seed is timed again in a fresh container (10 warm-up, 100 timed runs per side, 20 s cap). Each admitted seed is timed in three fresh calls; seed_speedup is their median. A re-timed kernel that no longer verifies counts as the seed.",
+    "gain": "For one trajectory: gain = max(1.0, re-timed speed-up of the final current kernel / seed_speedup of its task). A trajectory that accepted nothing has gain 1.0 exactly.",
+    "G": "G[m, c, s] = geometric mean over the admitted tasks of gain for model m, condition c, sampling seed s. G[m, c] = arithmetic mean over the three seeds; spread[m, c] = max minus min over seeds.",
+    "verified_share": "Share of a model's candidates, both conditions pooled, that are verified.",
+    "summary_share": "Share of a model's F2-processed prompts at turns 1 to T that carry a processed summary of the current kernel.",
+    "secondary": "Reported, not part of the verdict: speed-up against PyTorch (geometric mean of the re-timed final kernel's speed-up), fast_1 against PyTorch, accepted edits per trajectory, the loop G by turn, the share of verified candidates by condition, and USD per trajectory at list rates (H100 seconds at $3.95 per hour, plus the model's L40S seconds shared out in proportion to output tokens) and gain per dollar."
+  },
+
+  "per_model_labels_in_order": [
+    {"name": "FLOOR", "when": "verified_share[m] < 0.20. The model rarely keeps a seed correct, so its feedback comparison is not read."},
+    {"name": "HELPS", "when": "G[m, F2p] - G[m, F0] > max(spread[m, F0], spread[m, F2p]) and G[m, F2p] - G[m, F0] >= 0.02."},
+    {"name": "HURTS", "when": "G[m, F0] - G[m, F2p] > max(spread[m, F0], spread[m, F2p]) and G[m, F0] - G[m, F2p] >= 0.02."},
+    {"name": "NO_REFINEMENT", "when": "G[m, F0] < 1.05 and G[m, F2p] < 1.05: the model kept seeds correct but found almost no speed in either condition."},
+    {"name": "NO_DIFFERENCE", "when": "Otherwise."}
+  ],
+
+  "controls": {
+    "C1_timing_aa": "A wrapper around the reference reads within [0.95, 1.05] on every admitted task.",
+    "C2_timing_scale": "The reference run twice reads within [0.40, 0.60] on every admitted task.",
+    "C3_correctness": "Zeros, half written, 1e-2 relative noise and an in-place change of an input are not verified on any admitted task; the wrapper and 1e-6 relative noise are verified on all.",
+    "C4_ncu": "ncu exits with 0 on the triad kernel at N = 2^26 and 2^27; DRAM read ratio within [1.8, 2.2] and instructions within [1.9, 2.1].",
+    "C5_prompts": "No F0 prompt holds 'Nsight'. Every F2-processed prompt holds the processed summary of its current kernel or the sentence saying none is available. Turn 1 prompts of the same task are identical across models and seeds within a condition.",
+    "C6_summary_size": "Every processed summary shown is at most 300 tokens on the tokenizer of the model it is shown to.",
+    "any_failure": "If C1 to C6 fail in this run's data, the outcome is INVALID_MEASUREMENT."
+  },
+
+  "budget_and_cut_rule": {
+    "hard_stop": "7.50 USD for Exp03 on Modal, counted as the larger of Modal's billing report for app irb05-exp03 and our ledger. Topic 05 stood at 12.10 USD on Modal and 1.47 USD on OpenRouter before this run.",
+    "cut_rule": "After the probe and seed check, from measured H100 seconds of the seeds only (no model output): try (all admitted tasks, 4 turns), (5 tasks, 4 turns), (4 tasks, 4 turns), (all admitted tasks, 3 turns), (4 tasks, 3 turns). A cut drops the tasks whose seed leaves the least room (highest seed speed-up / headroom). Take the first plan whose projected Exp03 total is at most 6.30 USD. Projection: candidates = 3 models * 2 conditions * tasks * 3 seeds * turns; H100 seconds per candidate = seed eval seconds under F0 and seed eval plus profile seconds under F2-processed, times 1.25 for container start and idle; L40S = 3 * (300 s + H100 seconds / 8 + 60 s per turn) at the L40S rate; re-timing = (half the trajectories + 3 per task) * seed eval seconds * 1.25 at the H100 rate. If no plan fits, the outcome is NO_BUDGET and no model is called.",
+    "in_app_stop": "Each model's driver writes its ledger to the volume every 30 s and, before starting any turn, sums all ledgers of this run plus the billed spend before the main stage. At 6.60 USD it starts no new turn. A trajectory cut this way is recorded as cut.",
+    "guard": "A local process polls Modal's billing report and our ledger every 45 s, survives network errors, and stops every irb05-exp03 app when the counted spend reaches 7.00 USD.",
+    "turns_read": "If the in-app stop or the guard cuts the run, every number is read at T_common, the last turn every trajectory of every model completed. If T_common < 2 the outcome is BUDGET_CUT."
+  },
+
+  "outcomes_in_order": [
+    {"name": "NO_SEEDS", "when": "Fewer than 4 tasks are admitted."},
+    {"name": "NO_BUDGET", "when": "The cut rule finds no plan."},
+    {"name": "INVALID_MEASUREMENT", "when": "Any control fails."},
+    {"name": "FIX_FIRST", "when": "As Exp01: for a noise kernel, |median speed-up in container A - in container B| / their mean above 0.05, or median |log(re-timed / loop speed-up)| over re-timed kernels above log(1.05)."},
+    {"name": "BUDGET_CUT", "when": "T_common < 2."},
+    {"name": "RUNG_NOT_REACHED", "when": "summary_share < 0.80 for any model that is not FLOOR."},
+    {"name": "FLOOR_AGAIN", "when": "Fewer than two models are not FLOOR."},
+    {"name": "FEEDBACK_HELPS", "when": "Every model that is not FLOOR is HELPS."},
+    {"name": "FEEDBACK_HURTS", "when": "Every model that is not FLOOR is HURTS."},
+    {"name": "SIZE_DEPENDENT", "when": "At least one model is HELPS and at least one other model that is not FLOOR is not HELPS. RESULTS.md names which."},
+    {"name": "NO_EFFECT", "when": "No model is HELPS or HURTS: every model that is not FLOOR is NO_DIFFERENCE or NO_REFINEMENT. Profiler feedback did not change refinement at any size on these tasks."},
+    {"name": "NO_CALL", "when": "None of the above. Reported as it is."}
+  ],
+
+  "expectations_written_in_advance": "We expect the seeds to sit near 1x against PyTorch with clear room, because the direct port does what PyTorch eager does. We expect the 30B model to verify most edits and to fuse kernels under both conditions, since fusion is visible from the code and the timing alone, so a gain from the profile is possible but we lean towards NO_DIFFERENCE for it. We expect the 4B model to break seeds often and may be FLOOR. We hold no strong view on the 9B model.",
+  "not_changed_after_this_file": "Thresholds, definitions, labels, the order of outcomes, the controls and the budget numbers. The seed files, the run configuration and the code are hashed before the first model call."
+}

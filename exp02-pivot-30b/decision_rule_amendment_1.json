@@ -1,0 +1,16 @@
+{
+  "written_at": "2026-11-05, after the selection smoke test and before any main-run candidate. No main-arm candidate exists when this file is hashed. The selection smoke test's outcomes were seen.",
+  "why": "decision_rule.json keeps its logged hash. The cut rule returned NO_BUDGET at the first reading. The cause was in our harness and our projection, not in the budget, so the rule as run is stated here.",
+  "changes": [
+    {
+      "what": "The evaluator's per-candidate timeout is 45 s in the main arms instead of Exp01's 180 s, and 60 s under ncu. A candidate that reaches it is recorded as timeout, as before.",
+      "why": "In the selection smoke test the 30B model's mean H100 time per candidate was 14.8 s, of which one hung candidate cost 180 s. The other 31 candidates of that model took 2.5 to 5.5 s each, and a kernel that runs 45 s here is far slower than any baseline."
+    },
+    {
+      "what": "The cut rule's projection counts hung smoke candidates at 45 s and drops a 3 s padding that was in the code of ctl.py and not in the rule.",
+      "why": "The rule says measured H100 seconds. The padding was not measured. Plans and the limit of 7.60 USD are unchanged."
+    }
+  ],
+  "recorded_not_changed": "Under the rule's choice, coder30 passes on P1 only (P0: 5 ran, 0 verified; P1: 8 ran, 2 verified). qwen9 fails on both (P0: 1 ran; P1: 2 ran; 0 verified). So the main run uses coder30 with P1 for both arms. This differs from Exp01's prompt by one worked Triton example.",
+  "not_changed": "Tasks, conditions, seeds, metrics, thresholds, the gate, the controls and the order of outcomes."
+}

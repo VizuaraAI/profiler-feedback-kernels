@@ -1,0 +1,20 @@
+{
+ "arm4b": {
+  "gen_extra": {
+   "chat_template_kwargs": {
+    "enable_thinking": false
+   }
+  },
+  "concurrency": 36,
+  "eval_inflight": 4
+ },
+ "arm4b_max_seconds": 3800,
+ "sonnet_max_seconds": 2400,
+ "sonnet": {
+  "max_usd": 7.0,
+  "worst_call_usd": 0.13,
+  "max_tokens": 8192,
+  "concurrency": 8,
+  "turns": 4
+ }
+}

@@ -1,0 +1,335 @@
+[
+ {
+  "task": "level1__100_HingeLoss",
+  "base_ms": 10.548815727233887,
+  "floor_ms": 1.2821189170149254,
+  "headroom": 8.22764221574237,
+  "family": "losses",
+  "kept": true,
+  "why": null
+ },
+ {
+  "task": "level1__98_KLDivLoss",
+  "base_ms": 3.9157758951187134,
+  "floor_ms": 0.641039896119403,
+  "headroom": 6.108474556456223,
+  "family": "losses",
+  "kept": true,
+  "why": null
+ },
+ {
+  "task": "level1__92_cumsum_exclusive",
+  "base_ms": 12.752592086791992,
+  "floor_ms": 2.564159579701492,
+  "headroom": 4.973400324903566,
+  "family": "cumulative",
+  "kept": true,
+  "why": null
+ },
+ {
+  "task": "level1__91_cumsum_reverse",
+  "base_ms": 11.406735897064209,
+  "floor_ms": 2.564159579701492,
+  "headroom": 4.4485280820127935,
+  "family": "cumulative",
+  "kept": true,
+  "why": null
+ },
+ {
+  "task": "level1__99_TripletMarginLoss",
+  "base_ms": 4.273519992828369,
+  "floor_ms": 0.9615598435820896,
+  "headroom": 4.444361961818483,
+  "family": "losses",
+  "kept": true,
+  "why": null
+ },
+ {
+  "task": "level1__30_Softsign",
+  "base_ms": 14.891968250274658,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 3.871825650832624,
+  "family": "activations",
+  "kept": true,
+  "why": null
+ },
+ {
+  "task": "level1__33_BatchNorm",
+  "base_ms": 8.730447769165039,
+  "floor_ms": 2.564159579701492,
+  "headroom": 3.4047989205809874,
+  "family": "norms",
+  "kept": true,
+  "why": null
+ },
+ {
+  "task": "level1__94_MSELoss",
+  "base_ms": 8.469247817993164,
+  "floor_ms": 2.5641595808955224,
+  "headroom": 3.3029332031804794,
+  "family": "losses",
+  "kept": true,
+  "why": null
+ },
+ {
+  "task": "level1__36_RMSNorm_",
+  "base_ms": 14.217119693756104,
+  "floor_ms": 4.487279264477612,
+  "headroom": 3.168316223664139,
+  "family": "norms",
+  "kept": true,
+  "why": null
+ },
+ {
+  "task": "level1__38_L1Norm_",
+  "base_ms": 15.666848182678223,
+  "floor_ms": 5.128240907462686,
+  "headroom": 3.055014080925803,
+  "family": "norms",
+  "kept": true,
+  "why": null
+ },
+ {
+  "task": "level1__93_masked_cumsum",
+  "base_ms": 8.703248023986816,
+  "floor_ms": 2.884679527164179,
+  "headroom": 3.017058894075022,
+  "family": "cumulative",
+  "kept": false,
+  "why": "not FP32 only"
+ },
+ {
+  "task": "level1__95_CrossEntropyLoss",
+  "base_ms": 0.48161599040031433,
+  "floor_ms": 0.16033822686567165,
+  "headroom": 3.0037502585319418,
+  "family": "losses",
+  "kept": false,
+  "why": "base_ms below 1"
+ },
+ {
+  "task": "level1__25_Swish",
+  "base_ms": 10.627232074737549,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 2.7630189007125474,
+  "family": "activations",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__24_LogSoftmax",
+  "base_ms": 8.644544124603271,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 2.24753149609865,
+  "family": "activations",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__35_GroupNorm_",
+  "base_ms": 9.94326400756836,
+  "floor_ms": 4.487279264477612,
+  "headroom": 2.215878134949532,
+  "family": "norms",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__96_HuberLoss",
+  "base_ms": 5.617584228515625,
+  "floor_ms": 2.5641595808955224,
+  "headroom": 2.1908091330859003,
+  "family": "losses",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__34_InstanceNorm",
+  "base_ms": 9.616223812103271,
+  "floor_ms": 4.487279264477612,
+  "headroom": 2.1429965119906007,
+  "family": "norms",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__39_L2Norm_",
+  "base_ms": 9.974031925201416,
+  "floor_ms": 5.128240907462686,
+  "headroom": 1.9449226557759929,
+  "family": "norms",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__37_FrobeniusNorm_",
+  "base_ms": 8.49563217163086,
+  "floor_ms": 4.487279264477612,
+  "headroom": 1.8932702136201636,
+  "family": "norms",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__89_cumsum",
+  "base_ms": 4.688111782073975,
+  "floor_ms": 2.564159579701492,
+  "headroom": 1.8283229402671355,
+  "family": "cumulative",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__90_cumprod",
+  "base_ms": 4.686960220336914,
+  "floor_ms": 2.564159579701492,
+  "headroom": 1.8278738411758868,
+  "family": "cumulative",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__53_Min_reduction_over_a_dimension",
+  "base_ms": 3.1740320920944214,
+  "floor_ms": 2.5641594268656718,
+  "headroom": 1.237845064873456,
+  "family": "reductions",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__49_Max_reduction_over_a_dimension",
+  "base_ms": 3.1695679426193237,
+  "floor_ms": 2.5641594268656718,
+  "headroom": 1.236104085186965,
+  "family": "reductions",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__51_Argmax_over_a_dimension",
+  "base_ms": 3.167904019355774,
+  "floor_ms": 2.5647852895522387,
+  "headroom": 1.2351536919134576,
+  "family": "reductions",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__52_Argmin_over_a_dimension",
+  "base_ms": 3.1657439470291138,
+  "floor_ms": 2.5647852895522387,
+  "headroom": 1.2343114879537502,
+  "family": "reductions",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__47_Sum_reduction_over_a_dimension",
+  "base_ms": 2.9526400566101074,
+  "floor_ms": 2.5641594268656718,
+  "headroom": 1.1515040857733636,
+  "family": "reductions",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__48_Mean_reduction_over_a_dimension",
+  "base_ms": 2.9525599479675293,
+  "floor_ms": 2.5641594268656718,
+  "headroom": 1.1514728440955886,
+  "family": "reductions",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__5_Matrix_scalar_multiplication",
+  "base_ms": 2.8628960847854614,
+  "floor_ms": 2.564159579701492,
+  "headroom": 1.1165046463756936,
+  "family": "other",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__29_Softplus",
+  "base_ms": 4.290480136871338,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 1.1155000312346175,
+  "family": "activations",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__28_HardSigmoid",
+  "base_ms": 4.288975954055786,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 1.1151089523986357,
+  "family": "activations",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__32_HardTanh",
+  "base_ms": 4.288815975189209,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 1.115067358818204,
+  "family": "activations",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__19_ReLU",
+  "base_ms": 4.2879040241241455,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 1.1148302568135076,
+  "family": "activations",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__20_LeakyReLU",
+  "base_ms": 4.287503957748413,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 1.114726241868702,
+  "family": "activations",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__22_Tanh",
+  "base_ms": 4.286960124969482,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 1.114584848490215,
+  "family": "activations",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__27_SELU_",
+  "base_ms": 4.285376071929932,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 1.1141730038577435,
+  "family": "activations",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__31_ELU",
+  "base_ms": 4.285152196884155,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 1.11411479764012,
+  "family": "activations",
+  "kept": false,
+  "why": "headroom below 3"
+ },
+ {
+  "task": "level1__21_Sigmoid",
+  "base_ms": 4.282304048538208,
+  "floor_ms": 3.8462393695522388,
+  "headroom": 1.1133742955360404,
+  "family": "activations",
+  "kept": false,
+  "why": "headroom below 3"
+ }
+]

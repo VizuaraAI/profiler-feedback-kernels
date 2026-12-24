@@ -1,0 +1,19 @@
+{
+  "written_at": "2026-11-05, after the first smoke tests and before any main-run candidate. No main-arm candidate exists when this file is hashed.",
+  "why": "decision_rule.json keeps its logged hash. This file records two changes the smoke test forced, so that the rule as run can be read in one place.",
+  "changes": [
+    {
+      "what": "Definition of kb_pass and of the allclose test on hidden inputs. Before: allclose(atol=tau, rtol=tau). Now: allclose(atol=max(1e-4, 2*max|TF32 reference - reference|), rtol=tau).",
+      "why": "Control C3 caught this. The wrapper around the reference failed on tasks level2 12, 40 and 41, because tau is scaled by the largest output, while allclose's atol is in the output's own units. Where the largest output is above about 2, a TF32 result failed near zero even though it is the timing baseline itself. Literal 1e-4 stays as the secondary check. tau and every threshold are unchanged."
+    },
+    {
+      "what": "The 4B model runs with chat_template_kwargs enable_thinking false, and the limit of 8,192 new tokens stays.",
+      "why": "In the smoke test with the template's default (thinking on) all 8 requests on two tasks reached the limit inside the reasoning and returned no answer and no code (results/smoke4b_thinking_on_summary.json). Under the review's token limit that arm could only produce no code. Sonnet keeps adaptive thinking at effort medium as the review says, so the two arms differ here, which RESULTS.md states as a caveat."
+    },
+    {
+      "what": "Instructions in control C4 are read from sm__inst_executed.sum, and stalls from smsp__average_warps_issue_stalled_*_per_issue_active.ratio.",
+      "why": "The pcsamp stall counters are not part of the review's six sections, and smsp__inst_executed.sum is not in the reports they produce. No threshold changes."
+    }
+  ],
+  "not_changed": "Tasks, conditions, seeds, turns, metrics, thresholds, the order of outcomes, and every control."
+}

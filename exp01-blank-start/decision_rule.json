@@ -1,0 +1,71 @@
+{
+  "written_at": "2026-11-05, before any Exp01 smoke test or model call. Nothing from Exp01 has been measured when this file is hashed.",
+  "status": "Fixed by the run agent under the task brief and literature-review.md, Section 6. Dr. Raj has not reviewed this file. analyze.py refuses to give a verdict if this file's SHA-256 differs from logs/decision_rule_sha256_at_write.log.",
+  "question": "Does processed profiler feedback move a 4B model toward a frontier model on real KernelBench tasks, more than raw counters or timing alone, and what does each step cost?",
+  "design_as_run": {
+    "tasks": "Ten KernelBench tasks at commit 423217d9, as listed in common.py.TASKS.",
+    "arm_4B": "Qwen/Qwen3.5-4B, revision 851bf6e8, vLLM on one L40S, temperature 0.6, at most 8,192 new tokens per turn. Conditions F0, F2_raw, F2_processed. Seeds 1, 2, 3. Four turns. 360 candidates.",
+    "arm_Sonnet": "anthropic/claude-sonnet-5.5 through OpenRouter, provider order anthropic, allow_fallbacks false, usage include true, effort medium. Conditions F0, F2_processed. One seed. Four turns. 80 calls. Hard stop at 7 USD from summed per-call costs, including the smoke call.",
+    "same_seed_note": "A 4B trajectory uses the same request seed in all three conditions for the same task, seed and turn. Turn 1 has the same prompt in every condition, so turn 1 is a placebo: no feedback has been given yet.",
+    "evaluation": "One H100, no secrets, no volume, network blocked. Each candidate runs in its own process."
+  },
+  "definitions": {
+    "reference": "PyTorch Model on the GPU in FP32 with TF32 off.",
+    "baseline": "PyTorch Model with TF32 allowed, timed in the same process as the candidate, ABBA order, CUDA events, 256 MB L2 flush before each trial, 10 warm-up runs each, 100 timed runs each, median. A wall-clock cap of 25 s in the loop and 60 s in re-timing may end timing early, never below 20 runs; the count is logged.",
+    "speedup": "baseline median / candidate median.",
+    "tau": "For each input set, tau = max(1e-4, 2 * delta), where delta = max|TF32 reference - reference| / max|reference|, measured in the same process. So a kernel may be as imprecise as twice the baseline itself, and tasks with no matrix multiplication keep KernelBench's 1e-4. The review did not settle this. If 1e-4 were kept literally on the matrix tasks, a kernel would have to match IEEE while racing a TF32 baseline. The count of kernels that pass tau but fail literal 1e-4 is reported, with G under literal 1e-4 as a secondary table.",
+    "kb_pass": "torch.allclose(reference, candidate, atol=tau, rtol=tau) on two seeds of get_inputs(). kb_literal_pass is the same at 1e-4.",
+    "verified": "kb_pass, and on the hidden inputs (standard normal, same shapes, new seed) also allclose at tau; on all three input sets max|error| / max|reference| <= tau, at least 99.9% of nonzero reference elements nonzero in the candidate, all outputs finite, inputs unchanged; and a @triton.jit kernel defined and launched.",
+    "best_verified_speedup": "For a trajectory and turn t: max(1.0, largest speedup among verified candidates at turns <= t). An unsolved task counts as 1.0, as in KernelPro.",
+    "retime": "The trajectory's best verified kernel is timed again in a fresh container process. For turn 4 and for every rule below, the value is max(1.0, re-timed speedup), and 1.0 if it no longer verifies. Earlier turns use the loop's values.",
+    "G": "Geometric mean over the ten tasks of best_verified_speedup at turn 4 for one seed. G[model, condition] is the arithmetic mean over seeds; spread is max minus min over seeds.",
+    "fast_1": "Share of the ten tasks with re-timed speedup above 1.0 at turn 4, per seed, then the mean over seeds, with its spread. fast_1.05 is reported as secondary.",
+    "correct_tasks": "Tasks with at least one verified candidate in the four turns, per seed, then the mean over seeds.",
+    "invalid_rate": "Among candidates with kb_pass, the share that are not verified.",
+    "gap_closed": "(G[4B, condition] - G[4B, F0]) / (G[Sonnet, F0] - G[4B, F0]). Undefined if the denominator is not positive.",
+    "cost_per_task": "Mean over tasks and seeds of the trajectory's dollars at list rates: H100 seconds at 3.95 USD per hour; for 4B, a share of the L40S hours at 1.95 USD per hour in proportion to output tokens; for Sonnet, the cost OpenRouter logged. The L40S hours are the whole serving stage excluding A1 samples, idle time included, because a small team pays for it. A busy-only figure is reported beside it."
+  },
+  "controls": {
+    "C1_timing_aa": "A candidate that wraps the reference: speedup within [0.95, 1.05] on all ten tasks.",
+    "C2_timing_scale": "A candidate that runs the reference twice: speedup within [0.40, 0.60] on all ten tasks.",
+    "C3_correctness": "Candidates that return zeros, write only the first half of the output, add 1e-2 relative noise, or change an input in place are not verified on all ten tasks. The wrapper and a 1e-6 relative noise candidate are verified on all ten.",
+    "C4_ncu": "ncu exits with 0 on the triad kernel at N = 2^26 and 2^27 and on the hand-written layer normalization seed, and the raw CSV parses. DRAM bytes read at 2N over N is within [1.8, 2.2], and instructions executed within [1.9, 2.1]. At least 90% of the F2_raw metric list has values on the seed.",
+    "C5_prompts": "Turn 1 prompts are byte-identical across conditions for the same task. No F0 prompt holds an ncu metric name or a summary. Every F2_raw and F2_processed prompt after a profiled candidate holds that condition's text and not the other's.",
+    "C6_summary_size": "Every processed summary in the 4B arm is at most 300 tokens on the model's tokenizer.",
+    "C7_same_code_aa": "Where two candidates at turn 1 have identical code and were evaluated separately, the 90th percentile of |log(speedup ratio)| is at most log(1.05). Not applicable if there are no such pairs.",
+    "any_failure": "If C1 to C6, or C7 when applicable, fail in the final run's data, the outcome is INVALID_MEASUREMENT and the numbers are not to be used for the decision."
+  },
+  "outcomes_in_order": [
+    {
+      "name": "INVALID_MEASUREMENT",
+      "when": "Any control fails."
+    },
+    {
+      "name": "FIX_FIRST",
+      "when": "Timings differ by more than 5% between containers: for any of the three noise kernels, |median speedup in container A - median speedup in container B| / their mean above 0.05, or the median |log(re-timed speedup / loop speedup)| over re-timed kernels above log(1.05). The review's wording says timings of the same kernel; speedup beside a same-process baseline is what every number here uses, so it is what we test. The absolute times are reported too, since topic 31 saw them move by about 20% between L40S containers while the ratio held."
+    },
+    {
+      "name": "PIVOT",
+      "when": "correct_tasks[4B, c] <= 1 for every condition c."
+    },
+    {
+      "name": "STRONG_GO",
+      "when": "GO holds, gap_closed[F2_processed] >= 0.25, and cost_per_task[4B, F2_processed] < cost_per_task[Sonnet, F0]."
+    },
+    {
+      "name": "GO",
+      "when": "correct_tasks[4B, F0] >= 3, and for metric m in {G, fast_1} at least one has m[F2_processed] - m[F0] > max(spread_m[F0], spread_m[F2_processed]) and m[F2_processed] - m[F0] > |m at turn 1 [F2_processed] - m at turn 1 [F0]| (loop values). The turn 1 clause is our addition to the review's rule, so a difference that exists before any feedback cannot count."
+    },
+    {
+      "name": "RETHINK",
+      "when": "For the 4B model, every pair of F0, F2_raw, F2_processed differs by at most the larger of the pair's spreads, in both G and fast_1. And for Sonnet, |G[F2_processed] - G[F0]| <= max(|G at turn 1 [F2_processed] - G at turn 1 [F0]|, 0.05 * G[F0]) in G, with the same test in fast_1 using a floor of 0.1. Sonnet has one seed, so this noise estimate is weak, and we say so in advance."
+    },
+    {
+      "name": "NO_CALL",
+      "when": "None of the above. The results are reported as they are, with the conditions that held and those that did not."
+    }
+  ],
+  "expectations_written_in_advance": "We expect that the 4B model will solve few tasks, with a real chance of the floor (PIVOT), that matrix tasks will be hard because of parameter creation and precision, and that Sonnet will be well ahead. We hold no strong prior on the order of the feedback conditions.",
+  "budget": "Modal about 15 USD, hard stop 18 USD, enforced by wall-clock limits on each stage, a billing guard at 17 USD, and a smoke test first. OpenRouter at most 7 USD. A stage cut by a limit is reported as cut; missing candidates count as no code.",
+  "not_changed_after_this_file": "Thresholds, definitions and the order of outcomes. Operational settings the smoke test must settle (the metric list, token limit for the Sonnet call, concurrency) go in run_config.json, which is hashed before the first main-run candidate."
+}

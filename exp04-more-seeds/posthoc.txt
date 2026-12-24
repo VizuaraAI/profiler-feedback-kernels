@@ -1,0 +1,72 @@
+== failure categories per model and condition (all 80 candidates each)
+q4 F0 {'no code': 13, 'constexpr / shape': 13, 'block mask on scalar pointer': 12, 'EPS global': 11, 'dtype/type': 7, 'verified': 7, 'other runtime': 5, 'wrong output': 5, 'compilation': 4, 'tl.shared_memory / missing tl attr': 2, 'NameError': 1}
+q4 F2_processed {'verified': 18, 'no code': 14, 'block mask on scalar pointer': 14, 'other runtime': 7, 'constexpr / shape': 7, 'EPS global': 7, 'dtype/type': 6, 'tl.shared_memory / missing tl attr': 2, 'compilation': 2, 'wrong output': 2, 'NameError': 1}
+q9 F0 {'constexpr / shape': 21, 'no code': 20, 'EPS global': 13, 'compilation': 11, 'block mask on scalar pointer': 9, 'other runtime': 4, 'wrong output': 1, 'NameError': 1}
+q9 F2_processed {'no code': 17, 'constexpr / shape': 14, 'EPS global': 12, 'verified': 10, 'wrong output': 9, 'compilation': 5, 'other runtime': 5, 'block mask on scalar pointer': 5, 'tl.shared_memory / missing tl attr': 2, 'dtype/type': 1}
+c30 F0 {'EPS global': 26, 'constexpr / shape': 21, 'tl.shared_memory / missing tl attr': 10, 'verified': 9, 'compilation': 6, 'wrong output': 5, 'other runtime': 2, 'block mask on scalar pointer': 1}
+c30 F2_processed {'EPS global': 24, 'tl.shared_memory / missing tl attr': 21, 'constexpr / shape': 10, 'verified': 9, 'dtype/type': 5, 'wrong output': 5, 'other runtime': 2, 'compilation': 2, 'block mask on scalar pointer': 2}
+
+== verified by task
+q4 F0 {'00_HingeLoss': 1, '9_TripletMarginLoss': 6}
+q4 F2_processed {'00_HingeLoss': 5, '9_TripletMarginLoss': 13}
+q9 F0 {'00_HingeLoss': 0, '9_TripletMarginLoss': 0}
+q9 F2_processed {'00_HingeLoss': 4, '9_TripletMarginLoss': 6}
+c30 F0 {'00_HingeLoss': 4, '9_TripletMarginLoss': 5}
+c30 F2_processed {'00_HingeLoss': 3, '9_TripletMarginLoss': 6}
+
+== trajectories with any verified candidate
+q4 F0 6 of 20
+q4 F2_processed 11 of 20
+q9 F0 0 of 20
+q9 F2_processed 6 of 20
+c30 F0 3 of 20
+c30 F2_processed 6 of 20
+
+== turn at which the final accepted kernel was found, and its kernel count, for large-gain trajectories
+q4|F0|level1__100_HingeLoss|8 2.24 turn 3 jit kernels 3 ['hinge_loss_kernel', 'partial_sum_kernel', 'final_mean_kernel']
+q4|F0|level1__99_TripletMarginLoss|8 1.5 turn 2 jit kernels 5 ['fused_sub_add_kernel', 'row_norm2_kernel', 'clamp_min_kernel', 'partial_sum_kernel', 'final_mean_kernel']
+q4|F0|level1__99_TripletMarginLoss|10 1.5 turn 4 jit kernels 5 ['sub_and_add_kernel', 'row_norm2_kernel', 'clamp_min_kernel', 'partial_sum_kernel', 'final_mean_kernel']
+q4|F2_processed|level1__100_HingeLoss|8 2.41 turn 1 jit kernels 1 ['hinge_loss_kernel']
+q4|F2_processed|level1__100_HingeLoss|13 2.13 turn 2 jit kernels 3 ['hinge_loss_kernel', 'partial_sum_kernel_impl', 'final_mean_kernel_impl']
+q4|F2_processed|level1__99_TripletMarginLoss|9 1.5 turn 2 jit kernels 5 ['clamp_min_kernel', 'fused_sub_add_kernel', 'row_norm2_kernel', 'partial_sum_kernel', 'final_mean_kernel']
+q9|F2_processed|level1__100_HingeLoss|5 3.94 turn 3 jit kernels 1 ['hinge_loss_kernel']
+q9|F2_processed|level1__99_TripletMarginLoss|7 1.5 turn 4 jit kernels 5 ['_sub_add_kernel', '_row_norm2_kernel', '_clamp_min_kernel', '_partial_sum_kernel', '_final_mean_kernel']
+q9|F2_processed|level1__99_TripletMarginLoss|9 1.51 turn 4 jit kernels 5 ['fused_sub_add_kernel', 'row_norm2_kernel', 'clamp_min_kernel', 'partial_sum_kernel', 'final_mean_kernel']
+c30|F0|level1__100_HingeLoss|13 2.24 turn 4 jit kernels 3 ['hinge_loss_kernel', 'reduce_sum_kernel', 'final_mean_kernel']
+c30|F0|level1__99_TripletMarginLoss|5 2.98 turn 2 jit kernels 3 ['triplet_loss_kernel', 'partial_sum_kernel', 'final_mean_kernel']
+c30|F0|level1__99_TripletMarginLoss|12 3.96 turn 1 jit kernels 2 ['triplet_loss_kernel', 'fused_triplet_loss_kernel']
+c30|F2_processed|level1__100_HingeLoss|6 2.24 turn 1 jit kernels 3 ['hinge_loss_kernel', 'partial_sum_kernel', 'final_mean_kernel']
+c30|F2_processed|level1__100_HingeLoss|8 2.24 turn 1 jit kernels 3 ['hinge_loss_kernel', 'partial_sum_kernel', 'final_mean_kernel']
+c30|F2_processed|level1__100_HingeLoss|9 2.25 turn 1 jit kernels 3 ['hinge_loss_fused_kernel', 'partial_sum_kernel', 'final_mean_kernel']
+c30|F2_processed|level1__99_TripletMarginLoss|6 3.97 turn 2 jit kernels 3 ['triplet_margin_kernel', 'partial_sum_kernel', 'final_mean_kernel']
+c30|F2_processed|level1__99_TripletMarginLoss|8 4.04 turn 4 jit kernels 1 ['triplet_margin_loss_kernel']
+c30|F2_processed|level1__99_TripletMarginLoss|13 3.96 turn 3 jit kernels 2 ['triplet_margin_kernel', 'reduce_sum_kernel']
+
+== c30 F0 vs F2 first turn texts identical? 0 of 20
+
+== seed profiles this run (seed check, H100)
+level1__100_HingeLoss 10.463855743408203 10.21079969406128
+mul_bcast_kernel (2.82 ms): memory-bound. SM throughput 12% of peak, DRAM 91%, memory path 91%. Arithmetic intensity 0.1 FLOP per byte, left of the ridge at 20. Occupancy 85%, limited by registers (blocks per SM: size 32, registers 16, shared memory 32). Top stalls: long_scoreboard 73%, drain 12%. Registers 26 per thread, 0 local spill requests.
+clamp_min_kernel (2.81 ms): memory-bound. SM 5%, DRAM 91%. Occupancy 84%, limit warps. Stalls: long_scoreboard 73%, drain 14%.
+rsub_scalar_kernel (2.81 ms): memory-bound. SM 5%, DRAM 91%. Occupancy 84%, limit warps. Stalls: long_scoreboard 73%, drain 14%.
+level1__99_TripletMarginLoss 4.22540807723999 4.238160133361816
+sub_kernel (1.03 ms): memory-bound. SM throughput 4% of peak, DRAM 92%, memory path 92%. Arithmetic intensity 0.1 FLOP per byte, left of the ridge at 20. Occupancy 83%, limited by registers (blocks per SM: size 32, registers 16, shared memory 32). Top stalls: long_scoreboard 66%, drain 15%. Registers 26 per thread, 0 local spill requests.
+add_scalar_kernel (0.70 ms): memory-bound. SM 5%, DRAM 91%. Occupancy 85%, limit warps. Stalls: long_scoreboard 75%, drain 13%.
+row_norm2_kernel (0.34 ms): memory-bound. SM 9%, DRAM 95%. Occupancy 98%, limit registers. Stalls: long_scoreboard 93%, barrier 6%.
+
+== seed kernel durations from the seed check's raw ncu export (H100)
+level1__100_HingeLoss kernels profiled 3
+  mul_bcast_kernel         2.816 ms  33.3%  read 4.3 GB write 4.28 GB
+  rsub_scalar_kernel       2.815 ms  33.3%  read 4.3 GB write 4.27 GB
+  clamp_min_kernel         2.815 ms  33.3%  read 4.29 GB write 4.27 GB
+level1__99_TripletMarginLoss kernels profiled 3
+  sub_kernel               1.035 ms  49.9%  read 2.15 GB write 1.06 GB
+  add_scalar_kernel        0.701 ms  33.8%  read 1.07 GB write 1.05 GB
+  row_norm2_kernel         0.339 ms  16.3%  read 1.07 GB write 0.0 GB
+
+== post hoc Fisher tests (not pre-registered)
+verified candidates pooled F2p 37/240 vs F0 16/240 p=0.0033
+trajectories reaching a verified candidate F2p 23/60 vs F0 9/60 p=0.0067
+
+== post hoc: q9 with the 1.002 gain set to 1.0: [0.0, 0.3861]
+C4 {'rc': [0, 0], 'dram_ratio': 1.9999342002058866, 'inst_ratio': 2.0, 'passes': True}

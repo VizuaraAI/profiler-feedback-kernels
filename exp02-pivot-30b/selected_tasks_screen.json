@@ -1,0 +1,12 @@
+[
+ "level1__100_HingeLoss",
+ "level1__98_KLDivLoss",
+ "level1__92_cumsum_exclusive",
+ "level1__91_cumsum_reverse",
+ "level1__99_TripletMarginLoss",
+ "level1__30_Softsign",
+ "level1__33_BatchNorm",
+ "level1__94_MSELoss",
+ "level1__36_RMSNorm_",
+ "level1__38_L1Norm_"
+]

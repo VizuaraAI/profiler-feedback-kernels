@@ -1,0 +1,1 @@
+Copied without change from github.com/ScalingIntelligence/KernelBench at commit 423217d9fda91e0c2d67e4a43bf62f96f6d104f1 (KernelBench/level1/ and level2/), MIT licence, Copyright (c) 2023 Anne Ouyang, Simon Guo, Azalia Mirhoseini. Fetched 5 Nov 2026. File names here are <level>__<task>.py.

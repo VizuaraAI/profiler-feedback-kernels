@@ -1,0 +1,82 @@
+{
+  "written_at": "2026-11-19, before any probe, seed check, model call or other GPU job of Exp04. Exp01, Exp02 and Exp03 results were known to the author and shaped this design, including Exp03's gains on HingeLoss and TripletMarginLoss. Nothing from Exp04 has been measured when this file is hashed.",
+  "status": "Fixed by the run agent under Dr. Raj's standing decision of 10 November 2026 (no reframing, keep testing the same question) and the queue instruction for Exp04: the same comparison as Exp03 on the two tasks with room, ten new seeds each, F0 against F2-processed, all three models. Dr. Raj has not reviewed this file. analyze.py refuses to give a verdict if this file's SHA-256 differs from logs/decision_rule_sha256_at_write.log. Any change is made only by a hashed amendment (AMENDMENT-N.md with its SHA-256 logged) before the main run.",
+  "question": "When every model starts from the same working Triton kernel, does processed profiler feedback (F2-processed) make the model's refinements faster than timing feedback alone (F0)? The same question as Exp01 to Exp03, asked of refinement only, with the power Exp03 lacked: Exp03 was NO_EFFECT, but its seed spread (0.33 to 0.91 in G) was larger than every difference, and most of that spread came from single trajectories with large gains on HingeLoss and TripletMarginLoss. With three seeds Exp03 could rule out only large effects.",
+  "what_changes_from_exp03": "Only the task set and the number of seeds. Tasks: level1__100_HingeLoss and level1__99_TripletMarginLoss, the two tasks whose seeds left the most room and where every large gain of Exp03 came from (Softsign is solved by every model in every condition, BatchNorm left at most 1.07x). Seeds: ten new sampling seeds, 4 to 13, none overlapping Exp03's 1 to 3. Request seed = 10000 * seed + 100 * (index of the task in Exp03's six-task list) + turn, Exp03's formula, so no request seed repeats one of Exp03. Everything else is Exp03's code and settings: the same seed kernels (SHA-256 0e3399d0 and e02134e6, as frozen in Exp03), harness.py, summarize.py and common.py byte for byte, the prompts, the loop of turns 0 to 4, verification, the H100 timing (5 warm-up and 40 timed runs per side, ABBA, L2 flush, 8 s cap), the profile (ncu, clock control none, Exp01's six sections) under F2-processed only, the re-timing in fresh containers (10 warm-up, 100 timed, 20 s cap), the L40S model servers under vLLM 0.32.0 from the same hash-pinned lock file, temperature 0.6, at most 4,096 new tokens, thinking off for the 4B and 9B models. Operational changes that do not touch any measured quantity: the app is deployed and each function spawned (no local entrypoint); the server log stays on local disk while the server runs, so the in-app volume reload works; an in-app watchdog thread in each arm; re-timing is driven by a spawned function; the ledger's H100 overhead factor is 1.40 instead of 1.25, because Exp03's ledger ran 11% below Modal's bill.",
+
+  "models": {
+    "q4": "Qwen/Qwen3.5-4B, revision 851bf6e8, Apache-2.0, not gated, from volume irb05-exp01 (read only), thinking off.",
+    "q9": "Qwen/Qwen3.5-9B, revision c2022362, Apache-2.0, not gated, from volume irb05-exp02 (read only), thinking off.",
+    "c30": "Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8, revision dcaee4d4, Apache-2.0, not gated, from volume irb05-exp02 (read only).",
+    "serving": "One L40S per model, the three in parallel, vLLM 0.32.0, VLLM_USE_FLASHINFER_SAMPLER=0, no Hugging Face token, no paid API and no OpenRouter call."
+  },
+
+  "seeds_and_admission": "Exp03's two seed kernels, unchanged. Each is checked again on the H100 by Exp03's admission test: (a) verified by the harness, (b) launches at least one @triton.jit kernel, (c) its profile returns counters, (d) seed speed-up against PyTorch at most headroom / 1.5 (HingeLoss 5.485, TripletMarginLoss 2.963). No fix is allowed: Exp03 admitted both, so a failure now would mean the environment changed. If either is not admitted the outcome is NO_SEEDS and no model is called.",
+
+  "conditions": {
+    "F0": "Timing and correctness only, Exp01's F0 text.",
+    "F2_processed": "F0 plus the processed Nsight Compute summary of the current kernel (at most 300 tokens, Exp01's summarize.py)."
+  },
+
+  "design": "3 models x 2 conditions x 2 tasks x 10 seeds = 120 trajectories of 4 turns, 480 candidates, unless the budget rule below cuts seeds.",
+
+  "definitions": {
+    "verified": "As in Exp02 and Exp03 (harness.py unchanged).",
+    "gain": "As in Exp03: gain = max(1.0, re-timed speed-up of the final current kernel / seed_speedup of its task), where seed_speedup is the median of three fresh re-times of the seed; 1.0 exactly when nothing was accepted; a re-timed kernel that no longer verifies counts as the seed.",
+    "G": "G[m, c] = mean over seeds s of the geometric mean over the two tasks of gain[m, c, t, s], Exp03's definition restricted to the two tasks.",
+    "D": "D[m] = G[m, F2_processed] - G[m, F0].",
+    "interval": "95% percentile bootstrap interval of D[m], 10,000 replicates, Python random.Random(20261119). Each replicate draws, within each condition and each task separately, the ten seeds again with replacement; the per-seed geometric mean is taken over the two tasks slot by slot, and G is the mean over slots. The two tasks stay fixed: they are the population this question is about. A two-stage version that also draws the two tasks with replacement (the same draw for both conditions) is reported beside it, not used for the label: with two tasks it mostly measures that HingeLoss has more room than TripletMarginLoss.",
+    "X": "X = 0.50 in G. Chosen before the run as the median upper end of this interval under no effect, simulated from Exp03's 36 gains on these two tasks (18 per task, pooled over models and conditions): 400 simulated runs of 10 seeds per task and condition gave a median upper end of 0.50 (quartiles 0.26 and 0.77) and a median width of 1.10. So 0.50 is the smallest effect this run expects to be able to exclude for one model; it is about a third of a mean G near 1.4. RESULTS.md also reports each model's realised upper end as the effect it does exclude.",
+    "large_gain": "A trajectory with gain above 1.30, as in Exp03's post hoc reading. Reported per model and condition, per task, and pooled over models, with a two-sided Fisher exact test of the pooled F2-processed against F0 counts. Secondary, not part of the verdict.",
+    "verified_share": "Share of a model's candidates, both conditions pooled, that are verified.",
+    "summary_share": "Share of a model's F2-processed prompts at turns 1 to T that carry a processed summary of the current kernel.",
+    "secondary": "Reported, not part of the verdict: the pooled difference over the three models with the same bootstrap (each model's seeds kept as separate slots), the two-stage interval, speed-up against PyTorch, verified share by condition, accepted edits per trajectory, no-code and token-limit counts, verdict counts, USD per trajectory at list rates (Exp03's formula)."
+  },
+
+  "per_model_labels_in_order": [
+    {"name": "FLOOR", "when": "verified_share[m] < 0.05. Exp03's floor was 0.20 over four tasks; on these two tasks alone Exp03's shares were 0.15, 0.10 and 0.19 for the 4B, 9B and 30B models, and the large gains still came from those few verified candidates, so the floor here only catches a model that almost never keeps a seed correct."},
+    {"name": "EFFECT", "when": "the interval of D[m] lies above 0 (lower end > 0): profiler feedback refined further than timing alone."},
+    {"name": "HURTS", "when": "the interval lies below 0 (upper end < 0)."},
+    {"name": "NO_EFFECT_ABOVE_X", "when": "the upper end of the interval is below X = 0.50 and the lower end is at most 0: any benefit of F2-processed is smaller than 0.50 in G."},
+    {"name": "UNDECIDED", "when": "otherwise: the interval contains 0 and reaches 0.50 or more."}
+  ],
+
+  "controls": {
+    "C1_timing_aa": "A wrapper around the reference reads within [0.95, 1.05] on both tasks.",
+    "C2_timing_scale": "The reference run twice reads within [0.40, 0.60] on both tasks.",
+    "C3_correctness": "Zeros, half written, 1e-2 relative noise and an in-place change of an input are not verified on either task; the wrapper and 1e-6 relative noise are verified on both.",
+    "C4_ncu": "ncu exits with 0 on the triad kernel at N = 2^26 and 2^27; DRAM read ratio within [1.8, 2.2] and instructions within [1.9, 2.1].",
+    "C5_prompts": "No F0 prompt holds 'Nsight'. Every F2-processed prompt holds the processed summary of its current kernel or the sentence saying none is available. Turn 1 prompts of the same task are identical across models and seeds within a condition.",
+    "C6_summary_size": "Every processed summary shown is at most 300 tokens on the tokenizer of the model it is shown to.",
+    "network": "The network block in the evaluate function holds (logged, as in Exp03).",
+    "noise": "Exp03's FIX_FIRST test with this task set's kernels: the HingeLoss seed, the TripletMarginLoss seed and the HingeLoss reference wrapper, five times each in two containers.",
+    "any_failure": "If C1 to C6 fail, the outcome is INVALID_MEASUREMENT."
+  },
+
+  "budget": {
+    "limits": "Hard stop 10.00 USD billed for Exp04 (app irb05-exp04). In-app ledger stop 8.00 USD: each arm's watchdog thread, every 20 s, sums the counted spend before the main stage and every main-stage ledger on the volume; at 8.00 no new turn starts, and it writes a STOP file that the other arms read. Local guard 9.00 USD: polls Modal's billing report (--for today and --for yesterday, UTC) and the ledger every minute, runs modal app stop -y irb05-exp04 at the limit or after 15 consecutive polls with neither readable, and treats an unreadable call state as unknown. Topic 05 stood at about 16.7 USD on Modal and 1.47 USD on OpenRouter before this run.",
+    "smoke": "The probe (environment, ncu triad, controls on both tasks, the seed check, the noise test in two containers) is the smoke run. It calls no model.",
+    "projection": "After the smoke, from the smoke's measured seed timings and Exp03's records only (no model output of Exp04): spent = the larger of Modal's bill and the ledger for irb05-exp04 so far. Per condition, candidates = 3 models x 2 tasks x n seeds x 4 turns. H100 USD = sum over conditions of candidates x h_c x r x 1.25 x the H100 rate, where h_c is Exp03's mean H100 seconds per candidate on these two tasks (F0 3.05 s, F2-processed 4.83 s) and r = max(1, mean over the two tasks of this run's seed evaluation seconds / Exp03's: HingeLoss 4.98 s, TripletMarginLoss 4.02 s). L40S USD = 3 x (300 s + 414.4 s x (candidates per arm / 96) + 60 s) x the L40S rate, from Exp03's slowest arm. Main = 1.12 x (H100 + L40S), Exp03's ratio of bill to ledger. Re-timing = (trajectories / 2 + 6) x 0.0069 USD, Exp03's billed cost per re-timed job. Projection = spent + main + re-timing. Rates as Exp03 (H100 0.001097, L40S 0.000542 per second, plus 0.0000131 per core and 0.00000222 per GiB).",
+    "cut_rule": "If the projection at 10 seeds is at most 8.00 USD, run 10 seeds. Otherwise take the largest n from 9 down to 6 whose projection is at most 8.00, and use the first n seeds of 4 to 13 for every model, task and condition (the cut is even). The cut is written as a hashed amendment before the main run. If even 6 seeds do not fit, the outcome is NO_BUDGET and no model is called.",
+    "turns_read": "If the in-app stop or the guard cuts the run, every number is read at T_common, the last turn every trajectory completed. If T_common < 2 the outcome is BUDGET_CUT."
+  },
+
+  "outcomes_in_order": [
+    {"name": "NO_SEEDS", "when": "Either seed is not admitted."},
+    {"name": "NO_BUDGET", "when": "The cut rule finds no plan with at least 6 seeds."},
+    {"name": "INVALID_MEASUREMENT", "when": "Any of C1 to C6 fails."},
+    {"name": "FIX_FIRST", "when": "As Exp03: for a noise kernel, |median speed-up in container A - in container B| / their mean above 0.05, or median |log(re-timed / loop speed-up)| over re-timed kernels above log(1.05)."},
+    {"name": "BUDGET_CUT", "when": "T_common < 2."},
+    {"name": "RUNG_NOT_REACHED", "when": "summary_share < 0.80 for any model that is not FLOOR."},
+    {"name": "FLOOR_AGAIN", "when": "Fewer than two models are not FLOOR."},
+    {"name": "FEEDBACK_HELPS", "when": "Every model that is not FLOOR is EFFECT."},
+    {"name": "FEEDBACK_HURTS", "when": "Every model that is not FLOOR is HURTS."},
+    {"name": "SIZE_DEPENDENT", "when": "At least one model is EFFECT and at least one other model that is not FLOOR is not EFFECT. RESULTS.md names which."},
+    {"name": "NO_EFFECT_ABOVE_X", "when": "Every model that is not FLOOR is NO_EFFECT_ABOVE_X or HURTS: no model gains 0.50 or more in G from the profile. RESULTS.md names any HURTS."},
+    {"name": "UNDECIDED", "when": "No model is EFFECT and at least one model that is not FLOOR is UNDECIDED: the run cannot rule out an effect of 0.50 for that model."},
+    {"name": "NO_CALL", "when": "None of the above. Reported as it is."}
+  ],
+
+  "expectations_written_in_advance": "From Exp03 we expect most trajectories to end at gain 1.0, with large gains in perhaps 10% to 25% of trajectories, mostly on HingeLoss, under both conditions. We lean towards no effect for every model. Because the gains are heavy tailed, we expect at least one model to be UNDECIDED even if there is no effect; the simulation behind X puts the chance that one model's upper end stays below 0.50 under no effect at about one half.",
+  "not_changed_after_this_file": "Thresholds, definitions, labels, the order of outcomes, the controls, the bootstrap and its seed, X, the budget numbers and the cut rule. The seed files, run_config.json and the code are hashed before the first model call."
+}

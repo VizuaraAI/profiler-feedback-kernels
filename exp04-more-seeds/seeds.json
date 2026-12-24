@@ -1,0 +1,141 @@
+{
+ "level1__100_HingeLoss": {
+  "admitted": true,
+  "why": [],
+  "code": "import torch\nimport torch.nn as nn\nimport triton\nimport triton.language as tl\n\nBLOCK = 1024\n\n\n@triton.jit\ndef mul_bcast_kernel(p_ptr, t_ptr, y_ptr, n, d, BLOCK: tl.constexpr):\n    # predictions (rows, d) times targets (d,), broadcast along the last dimension\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    p = tl.load(p_ptr + offs, mask=mask, other=0.0)\n    t = tl.load(t_ptr + offs % d, mask=mask, other=0.0)\n    tl.store(y_ptr + offs, p * t, mask=mask)\n\n\n@triton.jit\ndef rsub_scalar_kernel(x_ptr, y_ptr, n, s, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    x = tl.load(x_ptr + offs, mask=mask, other=0.0)\n    tl.store(y_ptr + offs, s - x, mask=mask)\n\n\n@triton.jit\ndef clamp_min_kernel(x_ptr, y_ptr, n, lo, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    x = tl.load(x_ptr + offs, mask=mask, other=0.0)\n    tl.store(y_ptr + offs, tl.maximum(x, lo), mask=mask)\n\n\n@triton.jit\ndef partial_sum_kernel(x_ptr, part_ptr, n, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    x = tl.load(x_ptr + offs, mask=mask, other=0.0)\n    tl.store(part_ptr + pid, tl.sum(x, axis=0))\n\n\n@triton.jit\ndef final_mean_kernel(part_ptr, out_ptr, n_parts, n_total, BLOCK: tl.constexpr):\n    acc = tl.zeros([BLOCK], dtype=tl.float32)\n    for start in range(0, n_parts, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        acc += tl.load(part_ptr + offs, mask=offs < n_parts, other=0.0)\n    tl.store(out_ptr, tl.sum(acc, axis=0) / n_total)\n\n\nclass ModelNew(nn.Module):\n    def __init__(self):\n        super().__init__()\n\n    def forward(self, predictions, targets):\n        p = predictions.contiguous()\n        t = targets.contiguous()\n        n = p.numel()\n        d = t.numel()\n        grid = (triton.cdiv(n, BLOCK),)\n        prod = torch.empty_like(p)\n        mul_bcast_kernel[grid](p, t, prod, n, d, BLOCK=BLOCK)\n        diff = torch.empty_like(p)\n        rsub_scalar_kernel[grid](prod, diff, n, 1.0, BLOCK=BLOCK)\n        clamped = torch.empty_like(p)\n        clamp_min_kernel[grid](diff, clamped, n, 0.0, BLOCK=BLOCK)\n        n_parts = grid[0]\n        parts = torch.empty(n_parts, device=p.device, dtype=torch.float32)\n        partial_sum_kernel[grid](clamped, parts, n, BLOCK=BLOCK)\n        out = torch.empty((), device=p.device, dtype=torch.float32)\n        final_mean_kernel[(1,)](parts, out, n_parts, float(n), BLOCK=BLOCK)\n        return out\n",
+  "code_sha": "0e3399d0ef28bb718a0ceb0212c3c327ecbae0351b3fb1d15b5e5e5c3940f6ec",
+  "room": 0.1245536873704812,
+  "ev": {
+   "stage": "done",
+   "verdict": "verified",
+   "fail_reasons": [],
+   "seconds_import": 1.901,
+   "jit_names": [
+    "mul_bcast_kernel",
+    "rsub_scalar_kernel",
+    "clamp_min_kernel",
+    "partial_sum_kernel",
+    "final_mean_kernel"
+   ],
+   "seconds_load_and_check": 2.136,
+   "launched": true,
+   "uses_triton": true,
+   "worst_abs": 0.0,
+   "worst_rel": 0.0,
+   "worst_tau": 0.0001,
+   "kb_pass": true,
+   "kb_literal_pass": true,
+   "verified": true,
+   "base_ms": 10.463855743408203,
+   "cand_ms": 10.21079969406128,
+   "base_host_ms": 10.493118999999496,
+   "cand_host_ms": 10.241028999999457,
+   "n_timed": 40,
+   "seconds_time": 0.946,
+   "base_first_last": [
+    10.463056087493896,
+    10.465760231018066
+   ],
+   "cand_first_last": [
+    10.211567878723145,
+    10.213743686676025
+   ],
+   "speedup": 1.0247831763357482,
+   "memory_peak_gb": 20.0,
+   "seconds_total": 4.986,
+   "eval_seconds": 5.5,
+   "rc": 0,
+   "task": "level1__100_HingeLoss",
+   "container": "ta-01M7S3EM00YY0CYT3SJYRKF96R",
+   "code_sha": "0e3399d0ef28bb718a0ceb0212c3c327ecbae0351b3fb1d15b5e5e5c3940f6ec",
+   "profile": {
+    "rc": 0,
+    "seconds": 8.61,
+    "passes": [
+     21,
+     21,
+     21
+    ],
+    "export_seconds": 0.51,
+    "n_kernels": 3,
+    "kernels": [
+     "mul_bcast_kernel",
+     "rsub_scalar_kernel",
+     "clamp_min_kernel"
+    ],
+    "processed_text": "mul_bcast_kernel (2.82 ms): memory-bound. SM throughput 12% of peak, DRAM 91%, memory path 91%. Arithmetic intensity 0.1 FLOP per byte, left of the ridge at 20. Occupancy 85%, limited by registers (blocks per SM: size 32, registers 16, shared memory 32). Top stalls: long_scoreboard 73%, drain 12%. Registers 26 per thread, 0 local spill requests.\nclamp_min_kernel (2.81 ms): memory-bound. SM 5%, DRAM 91%. Occupancy 84%, limit warps. Stalls: long_scoreboard 73%, drain 14%.\nrsub_scalar_kernel (2.81 ms): memory-bound. SM 5%, DRAM 91%. Occupancy 84%, limit warps. Stalls: long_scoreboard 73%, drain 14%."
+   },
+   "h100_seconds": 14.62
+  }
+ },
+ "level1__99_TripletMarginLoss": {
+  "admitted": true,
+  "why": [],
+  "code": "import torch\nimport torch.nn as nn\nimport triton\nimport triton.language as tl\n\nBLOCK = 1024\nEPS = 1e-6     # pairwise_distance's default\n\n\n@triton.jit\ndef sub_kernel(a_ptr, b_ptr, y_ptr, n, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    a = tl.load(a_ptr + offs, mask=mask, other=0.0)\n    b = tl.load(b_ptr + offs, mask=mask, other=0.0)\n    tl.store(y_ptr + offs, a - b, mask=mask)\n\n\n@triton.jit\ndef add_scalar_kernel(x_ptr, y_ptr, n, s, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    x = tl.load(x_ptr + offs, mask=mask, other=0.0)\n    tl.store(y_ptr + offs, x + s, mask=mask)\n\n\n@triton.jit\ndef row_norm2_kernel(x_ptr, y_ptr, width, BLOCK: tl.constexpr):\n    # one program per row: sqrt(sum(x * x))\n    row = tl.program_id(0)\n    acc = tl.zeros([BLOCK], dtype=tl.float32)\n    for start in range(0, width, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        x = tl.load(x_ptr + row * width + offs, mask=offs < width, other=0.0)\n        acc += x * x\n    tl.store(y_ptr + row, tl.sqrt(tl.sum(acc, axis=0)))\n\n\n@triton.jit\ndef clamp_min_kernel(x_ptr, y_ptr, n, lo, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    x = tl.load(x_ptr + offs, mask=mask, other=0.0)\n    tl.store(y_ptr + offs, tl.maximum(x, lo), mask=mask)\n\n\n@triton.jit\ndef partial_sum_kernel(x_ptr, part_ptr, n, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    x = tl.load(x_ptr + offs, mask=mask, other=0.0)\n    tl.store(part_ptr + pid, tl.sum(x, axis=0))\n\n\n@triton.jit\ndef final_mean_kernel(part_ptr, out_ptr, n_parts, n_total, BLOCK: tl.constexpr):\n    acc = tl.zeros([BLOCK], dtype=tl.float32)\n    for start in range(0, n_parts, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        acc += tl.load(part_ptr + offs, mask=offs < n_parts, other=0.0)\n    tl.store(out_ptr, tl.sum(acc, axis=0) / n_total)\n\n\ndef _ew_grid(n):\n    return (triton.cdiv(n, BLOCK),)\n\n\nclass ModelNew(nn.Module):\n    def __init__(self, margin=1.0):\n        super().__init__()\n        self.margin = float(margin)\n\n    def _pairwise_distance(self, x1, x2):\n        # torch: norm(x1 - x2 + eps, 2, dim=-1)\n        rows, width = x1.shape\n        n = x1.numel()\n        diff = torch.empty_like(x1)\n        sub_kernel[_ew_grid(n)](x1, x2, diff, n, BLOCK=BLOCK)\n        shifted = torch.empty_like(x1)\n        add_scalar_kernel[_ew_grid(n)](diff, shifted, n, EPS, BLOCK=BLOCK)\n        dist = torch.empty(rows, device=x1.device, dtype=torch.float32)\n        row_norm2_kernel[(rows,)](shifted, dist, width, BLOCK=BLOCK)\n        return dist\n\n    def forward(self, anchor, positive, negative):\n        a, p, q = anchor.contiguous(), positive.contiguous(), negative.contiguous()\n        d_pos = self._pairwise_distance(a, p)\n        d_neg = self._pairwise_distance(a, q)\n        rows = d_pos.numel()\n        # clamp_min(margin + d_pos - d_neg, 0), then the mean\n        t1 = torch.empty_like(d_pos)\n        add_scalar_kernel[_ew_grid(rows)](d_pos, t1, rows, self.margin, BLOCK=BLOCK)\n        t2 = torch.empty_like(d_pos)\n        sub_kernel[_ew_grid(rows)](t1, d_neg, t2, rows, BLOCK=BLOCK)\n        t3 = torch.empty_like(d_pos)\n        clamp_min_kernel[_ew_grid(rows)](t2, t3, rows, 0.0, BLOCK=BLOCK)\n        n_parts = triton.cdiv(rows, BLOCK)\n        parts = torch.empty(n_parts, device=a.device, dtype=torch.float32)\n        partial_sum_kernel[(n_parts,)](t3, parts, rows, BLOCK=BLOCK)\n        out = torch.empty((), device=a.device, dtype=torch.float32)\n        final_mean_kernel[(1,)](parts, out, n_parts, float(rows), BLOCK=BLOCK)\n        return out\n",
+  "code_sha": "e02134e69761787254ab109b34247dd07b882f99727902f169cfe3c1e7112d88",
+  "room": 0.22432716833583252,
+  "ev": {
+   "stage": "done",
+   "verdict": "verified",
+   "fail_reasons": [],
+   "seconds_import": 1.835,
+   "jit_names": [
+    "sub_kernel",
+    "add_scalar_kernel",
+    "row_norm2_kernel",
+    "clamp_min_kernel",
+    "partial_sum_kernel",
+    "final_mean_kernel"
+   ],
+   "seconds_load_and_check": 2.043,
+   "launched": true,
+   "uses_triton": true,
+   "worst_abs": 1.1920928955078125e-07,
+   "worst_rel": 1.0439164152828945e-07,
+   "worst_tau": 0.0001,
+   "kb_pass": true,
+   "kb_literal_pass": true,
+   "verified": true,
+   "base_ms": 4.22540807723999,
+   "cand_ms": 4.238160133361816,
+   "base_host_ms": 4.253517999998735,
+   "cand_host_ms": 4.266862999999788,
+   "n_timed": 40,
+   "seconds_time": 0.396,
+   "base_first_last": [
+    4.227407932281494,
+    4.224319934844971
+   ],
+   "cand_first_last": [
+    4.237119913101196,
+    4.238495826721191
+   ],
+   "speedup": 0.9969911339542258,
+   "memory_peak_gb": 8.0,
+   "seconds_total": 4.278,
+   "eval_seconds": 4.84,
+   "rc": 0,
+   "task": "level1__99_TripletMarginLoss",
+   "container": "ta-01M7S3EM00YY0CYT3SJYRKF96R",
+   "code_sha": "e02134e69761787254ab109b34247dd07b882f99727902f169cfe3c1e7112d88",
+   "profile": {
+    "rc": 0,
+    "seconds": 7.71,
+    "passes": [
+     21,
+     21,
+     21
+    ],
+    "export_seconds": 0.52,
+    "n_kernels": 3,
+    "kernels": [
+     "sub_kernel",
+     "add_scalar_kernel",
+     "row_norm2_kernel"
+    ],
+    "processed_text": "sub_kernel (1.03 ms): memory-bound. SM throughput 4% of peak, DRAM 92%, memory path 92%. Arithmetic intensity 0.1 FLOP per byte, left of the ridge at 20. Occupancy 83%, limited by registers (blocks per SM: size 32, registers 16, shared memory 32). Top stalls: long_scoreboard 66%, drain 15%. Registers 26 per thread, 0 local spill requests.\nadd_scalar_kernel (0.70 ms): memory-bound. SM 5%, DRAM 91%. Occupancy 85%, limit warps. Stalls: long_scoreboard 75%, drain 13%.\nrow_norm2_kernel (0.34 ms): memory-bound. SM 9%, DRAM 95%. Occupancy 98%, limit registers. Stalls: long_scoreboard 93%, barrier 6%."
+   },
+   "h100_seconds": 13.08
+  }
+ }
+}

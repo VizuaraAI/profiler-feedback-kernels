@@ -1,0 +1,88 @@
+{
+  "written_at": "2026-11-05, after Exp01's verdict and before any Exp02 screen, smoke test or model call. Exp01's results were known to the author and shaped this design.",
+  "status": "Fixed by the run agent under the coordinator's follow-up to Exp01's PIVOT. Dr. Raj has not reviewed this file. analyze.py refuses to give a verdict if this file's SHA-256 differs from logs/decision_rule_sha256_at_write.log.",
+  "question": "With a small model that can write correct Triton, on tasks with real headroom, do the feedback rungs reach the model, and does processed feedback raise its verified speed-up over timing alone, by more than seed noise?",
+  "tf32_decision": {
+    "decision": "TF32 counts as correct where the reference does a matrix multiplication. The limit is a fixed relative error of 2e-3 against the IEEE reference. Elsewhere the limit stays KernelBench's 1e-4.",
+    "how_applied": "For each input set, delta = max|TF32 reference - IEEE reference| / max|IEEE reference|. If delta > 1e-7, tau = 2e-3 and atol = 2e-3 * max|reference|. If not, tau = 1e-4 and atol = 1e-4. The test on allclose uses atol and rtol = tau. The scaled test is max|error| / max|reference| <= tau.",
+    "why": "The baseline runs in TF32, so requiring IEEE accuracy makes a kernel race with a handicap. Exp01's rule of twice cuBLAS's own TF32 error rejected Triton's TF32, which is less accurate than cuBLAS's. Exp01's measurements separate the classes cleanly at 2e-3: Triton TF32 on the matrix tasks had relative error 7.5e-4 to 1.1e-3 (results/posthoc in exp01), and a BF16 wrapper had 3.6e-3 to 1.1e-2. Exp01's task 9 kernels (2.5e-3 on hidden inputs where the output is almost all zero) stay rejected.",
+    "retroactive_reading": "Applied to Exp01 as a post hoc reading only; Exp01's verdict does not change.",
+    "literal_check": "kb_literal_pass at 1e-4 is still logged."
+  },
+  "tasks": {
+    "pool": "The 37 KernelBench level 1 tasks at commit 423217d9 not used in Exp01 whose source and name match none of: Linear, Conv, matmul, bmm(, einsum, Embedding, Attention, LSTM, GRU, RNN, @ , .mm(, .mv(, fft, Upsample, interpolate, Bilinear, Pool, Dropout, randn, Flatten, Transformer, gemm, Unfold, Fold, PixelShuffle, torch.dot, tensordot, .sort, topk, cdist, kthvalue. No level 2 task passes this filter.",
+    "headroom": "Measured on the H100 before any model output: base_ms = median of 20 timed reference runs with TF32 allowed and an L2 flush. floor_ms = (input bytes + output bytes) / 3.35e12 * 1e3, a memory bound that ignores compute limits. headroom = base_ms / floor_ms. On Exp01's tasks this bound would read about 52 for LayerNorm, 10 for MinGPT, 2.3 for Softmax and 1.1 for GELU, in the same order as Sonnet's best (25, 7.5, 1.3, 1.0).",
+    "selection": "Keep tasks with base_ms >= 1.0, FP32 tensors only, and headroom >= 3. Rank by headroom. Walk down the ranking, taking at most 2 tasks per family: activations (19 to 32), norms (33 to 39), reductions (47 to 53), cumulative (89 to 93), losses (94 to 100), other. Stop at 8 tasks. A task whose reference wrapper fails control C1 or C3 is dropped and the walk continues. Written by select_tasks.py to selected_tasks.json. If fewer than 5 tasks result, the outcome is NO_TASKS and no main run takes place.",
+    "excluded_on_purpose": "LayerNorm and MinGPT are not main tasks, so Sonnet's Exp01 result cannot carry this run."
+  },
+  "model_selection": {
+    "candidates": {
+      "coder30": "Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8, revision dcaee4d4, Apache-2.0, not gated",
+      "qwen9": "Qwen/Qwen3.5-9B, revision c2022362, Apache-2.0, not gated, thinking off as in Exp01"
+    },
+    "smoke": "Both models, vLLM on one L40S, temperature 0.6, at most 8,192 new tokens, thinking off. Four selection tasks from Exp01 (LayerNorm, MinGPT, GELU, Softmax), 4 samples each, 16 per model. Prompt P0 is Exp01's. Prompt P1 is P0 plus one working Triton example of a triad kernel. Both prompts run in the same smoke test, no feedback, one turn. These selection tasks are not main tasks.",
+    "floor": "A model passes on a prompt if at least 6 of 16 candidates run to completion (verified or wrong output) and at least 2 of 16 are verified.",
+    "choice": "Among models that pass on P0, take the one with most verified, then most run, then the smaller. If none passes on P0, apply the same to P1, and the main run then uses P1 for both arms. If none passes on P1, the outcome is FLOOR and no main run takes place."
+  },
+  "design": {
+    "small_arm": "The chosen model, conditions F0, F2_raw, F2_processed, seeds 1, 2, 3, as in Exp01. Turns and tasks follow the cut rule.",
+    "sonnet_arm": "anthropic/claude-sonnet-5.5 through OpenRouter from the Mac, same settings as Exp01, F0 and F2_processed, one seed. It runs only if the counter gate passes, because gap_closed and the Sonnet half of RETHINK need it. It costs nothing otherwise. Limit 5.40 USD for this experiment, so that the arm's total stays at or below 6.87 USD with Exp01's 1.47.",
+    "evaluation": "As Exp01, with the TF32 decision above.",
+    "cut_rule": "From smoke throughput and cost only, with no speed-up or verdict counted. Try (tasks, turns) = (8, 5), (8, 4), (6, 4). Take the first whose projected Modal total is at or below 7.60 USD, using candidates = tasks * 3 * 3 * turns, measured H100 seconds per candidate with and without a profile, measured tokens per second. If none fits, the outcome is NO_BUDGET and no main run takes place."
+  },
+  "definitions": "As Exp01's decision_rule.json and its amendment, with G taken over the N tasks chosen, with these changes: tau as above, and correct_tasks and fast_1 over N tasks.",
+  "counter_gate": {
+    "rule": "For each of F2_raw and F2_processed in the small arm: of candidates at turns 1 to T-1, whose feedback the next turn reads, at least 50% have a profile with counters for at least one of their own kernels. Exp01's figure was 9 of 240.",
+    "also_reported": "The share by turn and by task, and the share of F2 prompts at turn 2 or later that hold counters."
+  },
+  "controls": "C1 to C7 as in Exp01 on the selected tasks plus the matrix control task level2 12, with these additions. C3b: on the matrix control, the wrapper (TF32) is verified and a BF16 wrapper is not. C8: at least 3 of the selected tasks have a re-timed reference wrapper within [0.95, 1.05] in a fresh container, and none outside [0.90, 1.10]. C6 applies to whichever summaries exist; with fewer than 20 summaries, it is reported as thin.",
+  "outcomes_in_order": [
+    {
+      "name": "NO_TASKS",
+      "when": "Fewer than 5 tasks pass the screen."
+    },
+    {
+      "name": "FLOOR",
+      "when": "No model passes on either prompt."
+    },
+    {
+      "name": "NO_BUDGET",
+      "when": "The cut rule finds no plan."
+    },
+    {
+      "name": "INVALID_MEASUREMENT",
+      "when": "Any control fails."
+    },
+    {
+      "name": "FIX_FIRST",
+      "when": "As Exp01: speed-up differs by more than 5% between containers on a noise kernel, or the median |log(re-timed / loop)| is above log(1.05)."
+    },
+    {
+      "name": "RUNG_NOT_REACHED",
+      "when": "The counter gate fails for either F2 condition. The rungs did not reach the model, so nothing is claimed about feedback."
+    },
+    {
+      "name": "PIVOT_AGAIN",
+      "when": "correct_tasks[small, c] <= 1 for every condition c."
+    },
+    {
+      "name": "STRONG_GO",
+      "when": "GO holds, gap_closed[F2_processed] >= 0.25, and cost_per_task[small, F2_processed] < cost_per_task[Sonnet, F0]."
+    },
+    {
+      "name": "GO",
+      "when": "correct_tasks[small, F0] >= 3, and for metric m in {G, fast_1}, at least one has m[F2_processed] - m[F0] > max(spread_m[F0], spread_m[F2_processed]) and above |m at turn 1 [F2_processed] - m at turn 1 [F0]|."
+    },
+    {
+      "name": "RETHINK",
+      "when": "The gate holds, and F0, F2_raw, F2_processed are within seed noise for the small model and Sonnet's two conditions are within its noise estimate, with the same tests as Exp01."
+    },
+    {
+      "name": "NO_CALL",
+      "when": "None of the above. Reported as it is."
+    }
+  ],
+  "expectations_written_in_advance": "We expect the 30B model to pass the floor, at least with P1, that the gate passes with something near 50%, and that a gain from feedback is possible but not likely to clear three-seed noise on this few tasks. We hold no strong view on raw against processed.",
+  "budget": "Modal about 8 USD, hard stop 10 USD, billing guard at 9.50 USD, wall-clock limits on each stage, so topic 05 stays under 20 USD with Exp01's 7.22 USD. OpenRouter as above.",
+  "not_changed_after_this_file": "Thresholds, definitions and the order of outcomes. selected_tasks.json and run_config.json are hashed before the first main candidate."
+}
